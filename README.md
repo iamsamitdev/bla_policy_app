@@ -1,61 +1,60 @@
-# BLA Policy Companion — Advanced Flutter 2026
+# BLA Policy Companion — Advanced Flutter 2026 · `day1`
 
-โปรเจกต์ตัวอย่างประกอบหลักสูตร **Advanced Flutter 2026 — Scalable Architecture & Riverpod**
-(แอปฝั่งลูกค้า self-service สำหรับจัดการกรมธรรม์ — ใช้ข้อมูลจำลอง ไม่เกี่ยวข้องกับลูกค้าจริง)
+> Branch นี้คือสถานะของโปรเจกต์เมื่อ **จบวันที่ 1** — ดูภาพรวมทุก branch ที่ branch `main`
 
-repo นี้แบ่งเป็น **3 branch ตามวันอบรม** โค้ดต่อเนื่องกัน แต่ละ branch คือสถานะของโปรเจกต์เมื่อจบวันนั้น
-ทำให้เห็นพัฒนาการทีละวันได้ชัดเจน
+## วันที่ 1 — Scalable Architecture & Riverpod + Design System
 
-## 🌿 Branch ทั้งหมด
+วันแรกวาง **Design System** และ **UI ครบทุกหน้า** (เป็น prototype หน้าตาสมบูรณ์ตาม mockup)
+ส่วน **logic จะค่อย ๆ เติมในวันถัดไป** — Day 2 ต่อ API/data จริง, Day 3 ต่อ auth/security/routing
 
-| Branch | เนื้อหา | สถานะข้อมูล |
-|--------|---------|-------------|
-| `main` | ภาพรวมหลักสูตร + baseline ร่วม (README, .gitignore, analysis_options) | — |
-| `day1` | Feature-first + Riverpod (Provider / Notifier / FutureProvider / Consumer) | Mock (offline) |
-| `day2` | Dio + REST API + freezed/JSON + Caching + Pull-to-refresh + Pagination + Claim | ต่อ API จริง |
-| `day3` | GoRouter + Route Guard + Security (Secure Storage / SSL Pinning / Crypto) + Biometric + Testing | ต่อ API จริง + security ครบ |
+### หน้าจอที่มี (UI)
+Splash · เข้าสู่ระบบ · สมัครสมาชิก · ลืม/ตั้งรหัสผ่าน · หน้าแรก (Dashboard) ·
+กรมธรรม์ (ค้นหา/กรอง) · รายละเอียดกรมธรรม์ · สินไหม · ชำระเบี้ย · โปรไฟล์ + Bottom Nav 5 แท็บ
 
-## 🧭 วิธีใช้
+### สิ่งที่ "ทำงานจริง" ในวันที่ 1 (Riverpod)
+หน้า **รายการกรมธรรม์** จัดการ State ด้วย Riverpod เต็มรูปแบบ — `policyList` (FutureProvider),
+ค้นหา (`PolicySearch`), กรองสถานะ (`PolicyStatusFilter`), และ `filteredPolicyList` (derived provider)
+ดึงจาก mock repository หน้าอื่นเป็น UI ที่ใช้ข้อมูล static ไว้ก่อน
 
-```bash
-git clone <repo-url>
-cd bla_policy_companion
-
-git checkout day1      # ดูสถานะจบวันที่ 1
-git checkout day2      # ดูสถานะจบวันที่ 2
-git checkout day3      # ดูสถานะจบวันที่ 3 (สมบูรณ์)
-
-git diff day1 day2     # เทียบว่าวันที่ 2 เพิ่ม/แก้อะไร
-git diff day2 day3     # เทียบว่าวันที่ 3 เพิ่ม/แก้อะไร
+### โครงสร้าง (Feature-first + Design System)
+```
+lib/
+├── main.dart                       # ProviderScope + MaterialApp (theme) → SplashPage
+├── core/
+│   ├── theme/                      # Design System tokens
+│   │   ├── app_colors.dart          # palette BLA (#1855A3 ฯลฯ) + gradient
+│   │   ├── app_typography.dart      # Inter + Anuphan (google_fonts)
+│   │   ├── app_spacing.dart          # spacing / radius tokens
+│   │   └── app_theme.dart            # ThemeData กลาง
+│   └── widgets/                    # component กลางที่ reuse ทั้งแอป
+│       ├── app_button.dart           # primary / secondary / social
+│       ├── app_text_field.dart
+│       ├── app_card.dart
+│       ├── status_badge.dart
+│       ├── gradient_header.dart
+│       ├── info_hint.dart
+│       ├── section_label.dart
+│       └── app_logo.dart
+└── features/
+    ├── app/main_shell.dart         # Bottom Nav 5 แท็บ (IndexedStack) — Day1 nav แบบง่าย
+    ├── auth/   (splash, login, register, forgot, reset)
+    ├── home/   (dashboard)
+    ├── policy/ (domain + data(mock) + controllers(Riverpod) + list/detail)
+    ├── claim/  (claims_page — static)
+    ├── payment/(payments_page — static)
+    └── profile/(profile_page — static)
 ```
 
-## ⚙️ ความต้องการของระบบ
+### ยังไม่มีในวันที่ 1 (จะเติม logic วันถัดไป)
+- ดึงข้อมูลจาก REST API ผ่าน Dio + freezed/JSON (วันที่ 2)
+- Caching, Pull-to-refresh, Skeleton, Pagination, ยื่นสินไหมจริง (วันที่ 2)
+- GoRouter + Route Guard, Auth/Secure Storage, Biometric, Testing (วันที่ 3)
 
-- Flutter SDK 3.27 ขึ้นไป (ใช้ API `Color.withValues`)
-- Dart SDK 3.4 ขึ้นไป
-- IDE: VS Code หรือ Android Studio + Emulator/Simulator หรือเครื่องจริง
-
-## 🚀 วิธีรัน (ทุก branch)
-
+## วิธีรัน
 ```bash
 flutter create .                                          # สร้าง scaffold android/ios ครั้งแรก
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs  # สร้างไฟล์ .g.dart / .freezed.dart
+dart run build_runner build --delete-conflicting-outputs  # สร้าง .g.dart
 flutter run
 ```
-
-## 🌐 ฝั่ง API (ใช้ตั้งแต่ day2)
-
-ตั้งแต่ `day2` แอปจะดึงข้อมูลจาก REST API จริง — โปรเจกต์ Mock API (Node.js + Express + PostgreSQL)
-อยู่ในโฟลเดอร์ `bla_mock_api/` (แยกต่างหาก) ดูวิธีรัน/deploy ใน README ของโฟลเดอร์นั้น
-
-## 🏛️ สถาปัตยกรรม (Feature-first)
-
-```
-lib/
-├── main.dart
-├── core/            # โครงสร้างพื้นฐานที่ใช้ร่วม (network, router, security, storage, theme) — ทยอยเพิ่มตามวัน
-└── features/        # แยกตามฟีเจอร์ (policy, auth, claim, payment, ...) แต่ละฟีเจอร์มี domain/data/presentation
-```
-
-> โปรเจกต์เก็บเฉพาะ source code (ต้องรัน `flutter create .` เพื่อ generate scaffold android/ios)
+> ใช้ google_fonts (ดึงฟอนต์ Inter/Anuphan ครั้งแรกต้องต่อเน็ต) · ต้องการ Flutter 3.27+
