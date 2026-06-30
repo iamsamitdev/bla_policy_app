@@ -2,7 +2,7 @@
 
 > Branch นี้คือสถานะของโปรเจกต์เมื่อ **จบวันที่ 2** — ดูภาพรวมทุก branch ที่ branch `main`
 
-## วันที่ 2 — Advanced Data Handling, DI & API Integration
+## วันที่ 3 — Advanced Routing, Security & Production Readiness
 
 ต่อยอดจาก UI ของวันที่ 1 โดย **เติม logic จริง**: ถอด mock ออก แล้วเชื่อมต่อ **REST API จริง**
 (deploy บน Render) ผ่าน **Dio** โดยที่ชั้น UI แทบไม่ต้องแก้ — พลังของการแยกชั้น + DI ที่วางไว้ตั้งแต่วันแรก
