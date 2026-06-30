@@ -100,8 +100,8 @@ class PolicyDetailPage extends StatelessWidget {
                 child: AppButton.primary(
                     label: 'ยื่นสินไหม',
                     icon: HugeIcons.strokeRoundedNoteAdd,
-                    onPressed: () =>
-                        showFileClaimSheet(context, policyName: policy.planName)),
+                    onPressed: () => showFileClaimSheet(context,
+                        policyId: policy.id, policyName: policy.planName)),
               ),
             ],
           ),
