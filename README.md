@@ -2,7 +2,7 @@
 
 > Branch นี้คือสถานะของโปรเจกต์เมื่อ **จบวันที่ 1** — ดูภาพรวมทุก branch ที่ branch `main`
 
-## วันที่ 1 — Scalable Architecture & Riverpod + Design System
+## วันที่ 2 — Advanced Data Handling & Dependency Injection
 
 วันแรกวาง **Design System** และ **UI ครบทุกหน้า** (เป็น prototype หน้าตาสมบูรณ์ตาม mockup)
 ส่วน **logic จะค่อย ๆ เติมในวันถัดไป** — Day 2 ต่อ API/data จริง, Day 3 ต่อ auth/security/routing
