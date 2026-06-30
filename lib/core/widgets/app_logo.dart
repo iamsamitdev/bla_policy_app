@@ -13,7 +13,8 @@ class AppLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: full ? size * 2.6 : size,
+      // การ์ดทรงสี่เหลี่ยมจัตุรัสทั้งแบบเต็ม (โลโก้+ข้อความซ้อนแนวตั้ง) และแบบไอคอน
+      width: size,
       height: size,
       decoration: BoxDecoration(
         color: AppColors.card,

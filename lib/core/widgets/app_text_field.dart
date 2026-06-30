@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../icons/app_icons.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
@@ -7,10 +8,11 @@ import '../theme/app_typography.dart';
 class AppTextField extends StatefulWidget {
   final String label;
   final String? hint;
-  final IconData? icon;
+  final AppIconData? icon;
   final bool obscure;
   final TextInputType? keyboardType;
   final TextEditingController? controller;
+  final int maxLines;
 
   const AppTextField({
     super.key,
@@ -20,6 +22,7 @@ class AppTextField extends StatefulWidget {
     this.obscure = false,
     this.keyboardType,
     this.controller,
+    this.maxLines = 1,
   });
 
   @override
@@ -40,16 +43,20 @@ class _AppTextFieldState extends State<AppTextField> {
           controller: widget.controller,
           obscureText: _hidden,
           keyboardType: widget.keyboardType,
+          maxLines: widget.obscure ? 1 : widget.maxLines,
           style: AppType.bodyStrong,
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: widget.icon == null
                 ? null
-                : Icon(widget.icon, size: 20, color: AppColors.textSubtle),
+                : HugeIcon(
+                    icon: widget.icon!, size: 20, color: AppColors.textSubtle),
             suffixIcon: widget.obscure
                 ? IconButton(
-                    icon: Icon(
-                      _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    icon: HugeIcon(
+                      icon: _hidden
+                          ? HugeIcons.strokeRoundedView
+                          : HugeIcons.strokeRoundedViewOffSlash,
                       size: 20,
                       color: AppColors.textSubtle,
                     ),

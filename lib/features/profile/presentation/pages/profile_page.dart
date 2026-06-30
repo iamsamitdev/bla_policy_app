@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/section_label.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 
 /// หน้าโปรไฟล์ — ข้อมูลผู้ใช้ + เมนูบัญชี + การตั้งค่า
 /// Day 1: UI static + toggle เป็น local state — Day 3 จะต่อ Secure Storage / โหมดมืดจริง
@@ -32,7 +34,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const CircleAvatar(
                 radius: 30,
                 backgroundColor: Colors.white24,
-                child: Icon(Icons.person, size: 32, color: Colors.white),
+                backgroundImage: AssetImage('assets/images/bla_avatar.png'),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -53,7 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           borderRadius:
                               BorderRadius.circular(AppSpacing.rPill)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.verified,
+                        const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01,
                             size: 13, color: Colors.white),
                         const SizedBox(width: 4),
                         Text('ยืนยันตัวตนแล้ว',
@@ -64,7 +66,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ],
                 ),
               ),
-              const CircleHeaderButton(icon: Icons.edit_outlined),
+              const CircleHeaderButton(icon: HugeIcons.strokeRoundedEdit02),
             ],
           ),
         ),
@@ -74,9 +76,9 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               const SectionLabel('บัญชีของฉัน'),
               _MenuGroup(items: [
-                _MenuItem(Icons.person_outline, 'ข้อมูลส่วนตัว'),
-                _MenuItem(Icons.shield_outlined, 'กรมธรรม์ของฉัน'),
-                _MenuItem(Icons.history, 'ประวัติการชำระ'),
+                _MenuItem(HugeIcons.strokeRoundedUser, 'ข้อมูลส่วนตัว'),
+                _MenuItem(HugeIcons.strokeRoundedShield01, 'กรมธรรม์ของฉัน'),
+                _MenuItem(HugeIcons.strokeRoundedClock01, 'ประวัติการชำระ'),
               ]),
               const SectionLabel('การตั้งค่า'),
               AppCard(
@@ -84,21 +86,21 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   children: [
                     _ToggleRow(
-                        icon: Icons.notifications_none,
+                        icon: HugeIcons.strokeRoundedNotification02,
                         label: 'การแจ้งเตือน',
                         value: _noti,
                         onChanged: (v) => setState(() => _noti = v)),
                     const Divider(height: 1),
-                    _NavRow(icon: Icons.lock_outline, label: 'ความปลอดภัย'),
+                    _NavRow(icon: HugeIcons.strokeRoundedSquareLock01, label: 'ความปลอดภัย'),
                     const Divider(height: 1),
                     _SegmentRow(
-                        icon: Icons.language,
+                        icon: HugeIcons.strokeRoundedGlobe02,
                         label: 'ภาษา',
                         isThai: _thai,
                         onChanged: (v) => setState(() => _thai = v)),
                     const Divider(height: 1),
                     _ToggleRow(
-                        icon: Icons.dark_mode_outlined,
+                        icon: HugeIcons.strokeRoundedMoon02,
                         label: 'โหมดมืด',
                         value: _dark,
                         onChanged: (v) => setState(() => _dark = v)),
@@ -107,8 +109,23 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SectionLabel('ช่วยเหลือ'),
               _MenuGroup(items: [
-                _MenuItem(Icons.headset_mic_outlined, 'ติดต่อตัวแทน'),
+                _MenuItem(HugeIcons.strokeRoundedCustomerService01, 'ติดต่อตัวแทน'),
+                _MenuItem(HugeIcons.strokeRoundedHelpCircle, 'คำถามที่พบบ่อย'),
               ]),
+              const SizedBox(height: 20),
+              _LogoutButton(
+                onTap: () => Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const LoginPage()),
+                  (route) => false,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Center(
+                child: Text('BLA Policy Companion · v1.0.0',
+                    style: AppType.caption
+                        .copyWith(color: AppColors.textSubtle)),
+              ),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -120,7 +137,6 @@ class _ProfilePageState extends State<ProfilePage> {
 class _MenuGroup extends StatelessWidget {
   final List<_MenuItem> items;
   const _MenuGroup({required this.items});
-
   @override
   Widget build(BuildContext context) {
     return AppCard(
@@ -138,13 +154,44 @@ class _MenuGroup extends StatelessWidget {
 }
 
 class _MenuItem {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   const _MenuItem(this.icon, this.label);
 }
 
+/// ปุ่มออกจากระบบ — สไตล์ danger (พื้นแดงอ่อน ตัวอักษร/ไอคอนสีแดง)
+class _LogoutButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _LogoutButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.dangerBg,
+      borderRadius: BorderRadius.circular(AppSpacing.rMd),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.rMd),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const HugeIcon(icon: HugeIcons.strokeRoundedLogout01, size: 20, color: AppColors.dangerFg),
+              const SizedBox(width: 8),
+              Text('ออกจากระบบ',
+                  style: AppType.bodyStrong
+                      .copyWith(color: AppColors.dangerFg)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _NavRow extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   const _NavRow({required this.icon, required this.label});
 
@@ -152,17 +199,17 @@ class _NavRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      leading: Icon(icon, color: AppColors.primary, size: 22),
+      leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
       title: Text(label, style: AppType.bodyStrong),
       trailing:
-          const Icon(Icons.chevron_right, color: AppColors.textSubtle),
+          const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: AppColors.textSubtle),
       onTap: () {},
     );
   }
 }
 
 class _ToggleRow extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -176,7 +223,7 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      leading: Icon(icon, color: AppColors.primary, size: 22),
+      leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
       title: Text(label, style: AppType.bodyStrong),
       trailing: Switch(
           value: value, onChanged: onChanged, activeColor: AppColors.primary),
@@ -185,7 +232,7 @@ class _ToggleRow extends StatelessWidget {
 }
 
 class _SegmentRow extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   final bool isThai;
   final ValueChanged<bool> onChanged;
@@ -199,7 +246,7 @@ class _SegmentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      leading: Icon(icon, color: AppColors.primary, size: 22),
+      leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
       title: Text(label, style: AppType.bodyStrong),
       trailing: Container(
         decoration: BoxDecoration(

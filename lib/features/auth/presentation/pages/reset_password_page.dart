@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -35,7 +36,7 @@ class ResetPasswordPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Icon(Icons.verified_user_outlined,
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedSecurityCheck,
                         size: 34, color: AppColors.primary),
                   ),
                 ),
@@ -43,20 +44,20 @@ class ResetPasswordPage extends StatelessWidget {
                 const AppTextField(
                     label: 'รหัสผ่านใหม่',
                     hint: 'อย่างน้อย 8 ตัวอักษร',
-                    icon: Icons.lock_outline,
+                    icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true),
                 const SizedBox(height: 14),
                 const AppTextField(
                     label: 'ยืนยันรหัสผ่านใหม่',
                     hint: 'พิมพ์รหัสผ่านอีกครั้ง',
-                    icon: Icons.lock_outline,
+                    icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true),
                 const SizedBox(height: 12),
                 const InfoHint('ใช้อย่างน้อย 8 ตัวอักษร ประกอบด้วยตัวอักษรและตัวเลข'),
                 const SizedBox(height: 18),
                 AppButton.primary(
                   label: 'ตั้งรหัสผ่านใหม่',
-                  icon: Icons.verified_user_outlined,
+                  icon: HugeIcons.strokeRoundedSecurityCheck,
                   onPressed: () => Navigator.of(context)
                       .popUntil((route) => route.isFirst),
                 ),

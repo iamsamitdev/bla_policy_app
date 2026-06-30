@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../claim/presentation/widgets/file_claim_sheet.dart';
 import '../../domain/policy.dart';
 
 /// หน้ารายละเอียดกรมธรรม์
@@ -90,15 +92,16 @@ class PolicyDetailPage extends StatelessWidget {
               Expanded(
                 child: AppButton.secondary(
                     label: 'ชำระเบี้ย',
-                    icon: Icons.credit_card,
+                    icon: HugeIcons.strokeRoundedCreditCard,
                     onPressed: () {}),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: AppButton.primary(
                     label: 'ยื่นสินไหม',
-                    icon: Icons.note_add_outlined,
-                    onPressed: () {}),
+                    icon: HugeIcons.strokeRoundedNoteAdd,
+                    onPressed: () =>
+                        showFileClaimSheet(context, policyName: policy.planName)),
               ),
             ],
           ),

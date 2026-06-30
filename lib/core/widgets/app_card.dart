@@ -35,7 +35,12 @@ class AppCard extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // Material โปร่งใสด้านในการ์ด เพื่อให้ ListTile/InkWell วาด
+      // พื้นหลังและ ink splash บนผิวการ์ดได้ถูกต้อง (ไม่ถูก DecoratedBox บัง)
+      child: Material(
+        type: MaterialType.transparency,
+        child: child,
+      ),
     );
     if (onTap == null) return content;
     return Material(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -9,6 +10,7 @@ import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../app/main_shell.dart';
+import '../../../claim/presentation/widgets/file_claim_sheet.dart';
 
 /// หน้าแรก (Dashboard) — สรุปวงเงิน, เบี้ยครบกำหนด, ปุ่มลัด, การแจ้งเตือน
 /// Day 1: ข้อมูล mock แบบ static — Day 2 จะดึงจาก API จริง
@@ -29,7 +31,8 @@ class HomePage extends ConsumerWidget {
                 const CircleAvatar(
                   radius: 22,
                   backgroundColor: Colors.white24,
-                  child: Icon(Icons.person, color: Colors.white),
+                  backgroundImage:
+                      AssetImage('assets/images/bla_avatar.png'),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -43,7 +46,7 @@ class HomePage extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const CircleHeaderButton(icon: Icons.notifications_none),
+                const CircleHeaderButton(icon: HugeIcons.strokeRoundedNotification02),
               ],
             ),
           ),
@@ -150,7 +153,8 @@ class _DuePremiumCard extends StatelessWidget {
             decoration: BoxDecoration(
                 color: Colors.white24,
                 borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.event, color: Colors.white),
+            child: const HugeIcon(
+                icon: HugeIcons.strokeRoundedCalendar03, color: Colors.white),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -185,35 +189,66 @@ class _QuickActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final actions = [
-      (icon: Icons.credit_card, label: 'ชำระเบี้ย', tab: 3),
-      (icon: Icons.note_add_outlined, label: 'ยื่นสินไหม', tab: 2),
-      (icon: Icons.shield_outlined, label: 'กรมธรรม์', tab: 1),
-      (icon: Icons.headset_mic_outlined, label: 'ติดต่อตัวแทน', tab: -1),
+    final actions = <({AppIconData icon, String label, VoidCallback onTap})>[
+      (
+        icon: HugeIcons.strokeRoundedCreditCard,
+        label: 'ชำระเบี้ย',
+        onTap: () => ref.read(mainTabProvider.notifier).state = 3,
+      ),
+      (
+        icon: HugeIcons.strokeRoundedNoteAdd,
+        label: 'ยื่นสินไหม',
+        onTap: () => showFileClaimSheet(context),
+      ),
+      (
+        icon: HugeIcons.strokeRoundedShield01,
+        label: 'กรมธรรม์',
+        onTap: () => ref.read(mainTabProvider.notifier).state = 1,
+      ),
+      (
+        icon: HugeIcons.strokeRoundedCustomerService01,
+        label: 'ติดต่อเรา',
+        onTap: () {},
+      ),
     ];
     return Row(
       children: [
         for (final a in actions)
           Expanded(
             child: GestureDetector(
-              onTap: () {
-                if (a.tab >= 0) ref.read(mainTabProvider.notifier).state = a.tab;
-              },
-              child: Column(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: AppColors.card,
-                      borderRadius: BorderRadius.circular(AppSpacing.rMd),
-                      border: Border.all(color: AppColors.border),
+              onTap: a.onTap,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(AppSpacing.rMd),
+                  border: Border.all(color: AppColors.border),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0F1855A3),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
                     ),
-                    child: Icon(a.icon, color: AppColors.primary),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(a.label, style: AppType.caption),
-                ],
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: const Color(0x141855A3),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: HugeIcon(
+                          icon: a.icon, color: AppColors.primary, size: 22),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(a.label,
+                        style: AppType.caption, textAlign: TextAlign.center),
+                  ],
+                ),
               ),
             ),
           ),
@@ -242,7 +277,7 @@ class _NotificationTile extends StatelessWidget {
                         ? AppColors.infoBg
                         : AppColors.pendingBg,
                 borderRadius: BorderRadius.circular(10)),
-            child: Icon(n.icon, size: 20, color: _iconColor(n.tone)),
+            child: HugeIcon(icon: n.icon, size: 20, color: _iconColor(n.tone)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -269,7 +304,7 @@ class _NotificationTile extends StatelessWidget {
 }
 
 class _Noti {
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String subtitle;
   final String time;
@@ -278,10 +313,10 @@ class _Noti {
 }
 
 const _notifications = [
-  _Noti(Icons.credit_card, 'เบี้ยใกล้ครบกำหนด',
+  _Noti(HugeIcons.strokeRoundedCreditCard, 'เบี้ยใกล้ครบกำหนด',
       'BLA สะสมทรัพย์ 10/5 · ฿50,000', 'อีก 17 วัน', BadgeTone.info),
-  _Noti(Icons.check_circle, 'สินไหมอนุมัติแล้ว',
+  _Noti(HugeIcons.strokeRoundedCheckmarkCircle02, 'สินไหมอนุมัติแล้ว',
       'CLM-48213 · ค่ารักษาพยาบาล', '2 วันที่แล้ว', BadgeTone.success),
-  _Noti(Icons.shield, 'กรมธรรม์มีผลบังคับ', 'BLA ตลอดชีพ มั่นคง 99',
+  _Noti(HugeIcons.strokeRoundedShield01, 'กรมธรรม์มีผลบังคับ', 'BLA ตลอดชีพ มั่นคง 99',
       '1 สัปดาห์ที่แล้ว', BadgeTone.success),
 ];

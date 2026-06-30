@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_colors.dart';
 import '../claim/presentation/pages/claims_page.dart';
 import '../home/presentation/pages/home_page.dart';
@@ -26,11 +27,11 @@ class MainShell extends ConsumerWidget {
   ];
 
   static const _items = [
-    (icon: Icons.home_outlined, active: Icons.home, label: 'หน้าแรก'),
-    (icon: Icons.shield_outlined, active: Icons.shield, label: 'กรมธรรม์'),
-    (icon: Icons.description_outlined, active: Icons.description, label: 'สินไหม'),
-    (icon: Icons.credit_card_outlined, active: Icons.credit_card, label: 'ชำระเบี้ย'),
-    (icon: Icons.person_outline, active: Icons.person, label: 'โปรไฟล์'),
+    (icon: HugeIcons.strokeRoundedHome03, active: HugeIcons.strokeRoundedHome03, label: 'หน้าแรก'),
+    (icon: HugeIcons.strokeRoundedShield01, active: HugeIcons.strokeRoundedShield01, label: 'กรมธรรม์'),
+    (icon: HugeIcons.strokeRoundedFile01, active: HugeIcons.strokeRoundedFile01, label: 'สินไหม'),
+    (icon: HugeIcons.strokeRoundedCreditCard, active: HugeIcons.strokeRoundedCreditCard, label: 'ชำระเบี้ย'),
+    (icon: HugeIcons.strokeRoundedUser, active: HugeIcons.strokeRoundedUser, label: 'โปรไฟล์'),
   ];
 
   @override
@@ -73,7 +74,7 @@ class MainShell extends ConsumerWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  final ({IconData icon, IconData active, String label}) item;
+  final ({AppIconData icon, AppIconData active, String label}) item;
   final bool selected;
   final VoidCallback onTap;
 
@@ -104,7 +105,10 @@ class _NavItem extends StatelessWidget {
                 )
               else
                 const SizedBox(height: 8),
-              Icon(selected ? item.active : item.icon, size: 24, color: color),
+              HugeIcon(
+                  icon: selected ? item.active : item.icon,
+                  size: 24,
+                  color: color),
               const SizedBox(height: 3),
               Text(item.label,
                   style: TextStyle(

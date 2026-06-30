@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -43,8 +44,10 @@ class PaymentsPage extends StatelessWidget {
                           borderRadius:
                               BorderRadius.circular(AppSpacing.rPill)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.schedule,
-                            size: 14, color: Colors.white),
+                        const HugeIcon(
+                            icon: HugeIcons.strokeRoundedClock01,
+                            size: 14,
+                            color: Colors.white),
                         const SizedBox(width: 4),
                         Text('ครบกำหนดอีก 17 วัน',
                             style: AppType.tiny.copyWith(color: Colors.white)),
@@ -68,7 +71,7 @@ class PaymentsPage extends StatelessWidget {
                           foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
-                        icon: const Icon(Icons.credit_card, size: 18),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, size: 18),
                         label: const Text('จ่ายตอนนี้'),
                       ),
                     ),
@@ -78,7 +81,7 @@ class PaymentsPage extends StatelessWidget {
               const SizedBox(height: 8),
               const SectionLabel('ช่องทางชำระเงิน'),
               _MethodTile(
-                  icon: Icons.qr_code_2,
+                  icon: HugeIcons.strokeRoundedQrCode,
                   title: 'พร้อมเพย์ / QR',
                   subtitle: 'ตัดผ่านบัญชีธนาคาร',
                   trailing: const StatusBadge(
@@ -86,10 +89,10 @@ class PaymentsPage extends StatelessWidget {
                   selected: true),
               const SizedBox(height: 10),
               _MethodTile(
-                  icon: Icons.credit_card,
+                  icon: HugeIcons.strokeRoundedCreditCard,
                   title: 'บัตรเครดิต ••6789',
                   subtitle: 'KBank Visa Platinum',
-                  trailing: const Icon(Icons.chevron_right,
+                  trailing: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                       color: AppColors.textSubtle)),
               const SizedBox(height: 10),
               _AddMethod(),
@@ -107,7 +110,7 @@ class PaymentsPage extends StatelessWidget {
 }
 
 class _MethodTile extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String subtitle;
   final Widget trailing;
@@ -132,7 +135,7 @@ class _MethodTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary),
+          HugeIcon(icon: icon, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -180,7 +183,7 @@ class DottedAddBox extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.add, size: 18, color: AppColors.textMedium),
+            const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18, color: AppColors.textMedium),
             const SizedBox(width: 8),
             Text(label, style: AppType.label),
           ],
@@ -206,7 +209,7 @@ class _PaymentTile extends StatelessWidget {
             decoration: BoxDecoration(
                 color: AppColors.successBg,
                 borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.check_circle,
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                 size: 20, color: AppColors.successFg),
           ),
           const SizedBox(width: 12),

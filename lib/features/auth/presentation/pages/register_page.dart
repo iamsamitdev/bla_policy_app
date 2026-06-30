@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -19,6 +20,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
@@ -29,37 +31,37 @@ class _RegisterPageState extends State<RegisterPage> {
             subtitle: 'กรอกข้อมูลเพื่อเปิดบัญชีใหม่',
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 28 + bottomInset),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AppTextField(
                     label: 'ชื่อ-นามสกุล',
                     hint: 'เช่น สมชาย ใจดี',
-                    icon: Icons.person_outline),
+                    icon: HugeIcons.strokeRoundedUser),
                 const SizedBox(height: 14),
                 const AppTextField(
                     label: 'อีเมล',
                     hint: 'you@example.com',
-                    icon: Icons.mail_outline,
+                    icon: HugeIcons.strokeRoundedMail01,
                     keyboardType: TextInputType.emailAddress),
                 const SizedBox(height: 14),
                 const AppTextField(
                     label: 'เบอร์โทรศัพท์',
                     hint: '08X-XXX-XXXX',
-                    icon: Icons.phone_outlined,
+                    icon: HugeIcons.strokeRoundedCall,
                     keyboardType: TextInputType.phone),
                 const SizedBox(height: 14),
                 const AppTextField(
                     label: 'รหัสผ่าน',
                     hint: 'อย่างน้อย 8 ตัวอักษร',
-                    icon: Icons.lock_outline,
+                    icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true),
                 const SizedBox(height: 14),
                 const AppTextField(
                     label: 'ยืนยันรหัสผ่าน',
                     hint: 'พิมพ์รหัสผ่านอีกครั้ง',
-                    icon: Icons.lock_outline,
+                    icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true),
                 const SizedBox(height: 14),
                 Row(
@@ -90,18 +92,19 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 8),
                 AppButton.primary(
                   label: 'สร้างบัญชี',
-                  icon: Icons.person_add_alt,
+                  icon: HugeIcons.strokeRoundedUserAdd01,
                   onPressed: _accept ? () => Navigator.of(context).pop() : null,
                 ),
                 const SizedBox(height: 16),
                 AppButton.social(
                     label: 'ดำเนินการต่อด้วย Google',
-                    icon: Icons.g_mobiledata,
+                    icon: HugeIcons.strokeRoundedGoogle,
+                    color: const Color(0xFF4285F4),
                     onPressed: () {}),
                 const SizedBox(height: 12),
                 AppButton.social(
                     label: 'ดำเนินการต่อด้วย LINE',
-                    icon: Icons.chat_bubble,
+                    icon: HugeIcons.strokeRoundedBubbleChat,
                     color: const Color(0xFF06C755),
                     onPressed: () {}),
               ],

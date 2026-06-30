@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../icons/app_icons.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -9,7 +10,7 @@ import '../theme/app_typography.dart';
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIconData? icon;
   final _ButtonKind _kind;
   final Color? customColor;
   final bool expand;
@@ -28,7 +29,7 @@ class AppButton extends StatelessWidget {
     Key? key,
     required String label,
     required VoidCallback? onPressed,
-    IconData? icon,
+    AppIconData? icon,
     bool expand = true,
   }) : this._(_ButtonKind.primary,
             label: label, onPressed: onPressed, icon: icon, expand: expand);
@@ -38,7 +39,7 @@ class AppButton extends StatelessWidget {
     Key? key,
     required String label,
     required VoidCallback? onPressed,
-    IconData? icon,
+    AppIconData? icon,
     bool expand = true,
   }) : this._(_ButtonKind.secondary,
             label: label, onPressed: onPressed, icon: icon, expand: expand);
@@ -48,7 +49,7 @@ class AppButton extends StatelessWidget {
     Key? key,
     required String label,
     required VoidCallback? onPressed,
-    IconData? icon,
+    AppIconData? icon,
     Color? color,
     bool expand = true,
   }) : this._(_ButtonKind.social,
@@ -80,7 +81,7 @@ class AppButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[Icon(icon, size: 20, color: color), const SizedBox(width: 8)],
+        if (icon != null) ...[HugeIcon(icon: icon!, size: 20, color: color), const SizedBox(width: 8)],
         Text(label, style: AppType.bodyStrong.copyWith(color: color)),
       ],
     );

@@ -7,7 +7,9 @@ import 'app_colors.dart';
 /// ใช้ Inter (อังกฤษ/ตัวเลข) ผสม Anuphan (ไทย) — Anuphan เป็น fallback ที่รองรับไทยสวย
 /// รวมไว้ที่เดียวเพื่อให้ขนาด/น้ำหนักสม่ำเสมอทั้งแอป
 abstract final class AppType {
-  static List<String> get _fallback => [GoogleFonts.anuphan().fontFamily!];
+  /// ฟอนต์ไทย Anuphan ใช้เป็น fallback ให้ glyph ภาษาไทย
+  /// (Inter ไม่มี glyph ไทย → ตัวอักษรไทยจะตกมาใช้ Anuphan, อังกฤษ/ตัวเลขใช้ Inter)
+  static final List<String> _thaiFallback = [GoogleFonts.anuphan().fontFamily!];
 
   static TextStyle _base(double size, FontWeight weight, {Color? color, double? height}) {
     return GoogleFonts.inter(
@@ -15,8 +17,7 @@ abstract final class AppType {
       fontWeight: weight,
       color: color ?? AppColors.textDark,
       height: height,
-      fontFamilyFallback: _fallback,
-    );
+    ).copyWith(fontFamilyFallback: _thaiFallback);
   }
 
   // หัวเรื่องใหญ่ (ตัวเลขวงเงิน ฯลฯ)

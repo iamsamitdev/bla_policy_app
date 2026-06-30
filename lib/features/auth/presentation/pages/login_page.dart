@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -62,13 +63,13 @@ class LoginPage extends StatelessWidget {
                 const AppTextField(
                   label: 'ชื่อผู้ใช้',
                   hint: 'agent',
-                  icon: Icons.person_outline,
+                  icon: HugeIcons.strokeRoundedUser,
                 ),
                 const SizedBox(height: 14),
                 const AppTextField(
                   label: 'รหัสผ่าน',
                   hint: '••••',
-                  icon: Icons.lock_outline,
+                  icon: HugeIcons.strokeRoundedSquareLock01,
                   obscure: true,
                 ),
                 const SizedBox(height: 12),
@@ -76,7 +77,7 @@ class LoginPage extends StatelessWidget {
                 const SizedBox(height: 18),
                 AppButton.primary(
                   label: 'เข้าสู่ระบบ',
-                  icon: Icons.login,
+                  icon: HugeIcons.strokeRoundedLogin03,
                   onPressed: () => _enter(context),
                 ),
                 const SizedBox(height: 12),
@@ -95,13 +96,14 @@ class LoginPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 AppButton.social(
                   label: 'ดำเนินการต่อด้วย Google',
-                  icon: Icons.g_mobiledata,
+                  icon: HugeIcons.strokeRoundedGoogle,
+                  color: const Color(0xFF4285F4),
                   onPressed: () => _enter(context),
                 ),
                 const SizedBox(height: 12),
                 AppButton.social(
                   label: 'ดำเนินการต่อด้วย LINE',
-                  icon: Icons.chat_bubble,
+                  icon: HugeIcons.strokeRoundedBubbleChat,
                   color: const Color(0xFF06C755),
                   onPressed: () => _enter(context),
                 ),
@@ -109,7 +111,7 @@ class LoginPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 AppButton.secondary(
                   label: 'สมัครสมาชิก',
-                  icon: Icons.person_add_alt,
+                  icon: HugeIcons.strokeRoundedUserAdd01,
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const RegisterPage()),
                   ),

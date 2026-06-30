@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -7,6 +8,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../widgets/file_claim_sheet.dart';
 
 /// หน้าสินไหม — สรุป + ประวัติการยื่น
 /// Day 1: ข้อมูล mock static — Day 2 จะดึงจาก API + เพิ่ม "ยื่นสินไหม" จริง (Mutation)
@@ -17,10 +19,9 @@ class ClaimsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        GradientHeader(
+        const GradientHeader(
           title: 'สินไหม',
           subtitle: 'ยื่นและติดตามสถานะคำขอ',
-          trailing: const CircleHeaderButton(icon: Icons.notifications_none),
         ),
         Expanded(
           child: ListView(
@@ -42,8 +43,8 @@ class ClaimsPage extends StatelessWidget {
               const SizedBox(height: 14),
               AppButton.primary(
                   label: 'ยื่นสินไหมใหม่',
-                  icon: Icons.add,
-                  onPressed: () {}),
+                  icon: HugeIcons.strokeRoundedAdd01,
+                  onPressed: () => showFileClaimSheet(context)),
               const SizedBox(height: 8),
               const SectionLabel('ประวัติการยื่น'),
               ..._claims.map((c) =>
@@ -95,7 +96,7 @@ class _ClaimCard extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: _bg(c.tone),
                     borderRadius: BorderRadius.circular(10)),
-                child: Icon(c.icon, size: 20, color: _fg(c.tone)),
+                child: HugeIcon(icon: c.icon, size: 20, color: _fg(c.tone)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -139,7 +140,7 @@ class _ClaimCard extends StatelessWidget {
 }
 
 class _Claim {
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String plan;
   final String statusLabel;
@@ -152,12 +153,12 @@ class _Claim {
 }
 
 const _claims = [
-  _Claim(Icons.check_circle, 'ค่ารักษาพยาบาล', 'BLA คุ้มครองสุขภาพ พลัส',
+  _Claim(HugeIcons.strokeRoundedCheckmarkCircle02, 'ค่ารักษาพยาบาล', 'BLA คุ้มครองสุขภาพ พลัส',
       'อนุมัติแล้ว', BadgeTone.success, 'CLM-48213', '12 มิ.ย. 2569', '12,500'),
-  _Claim(Icons.schedule, 'ค่าชดเชยรายวัน', 'BLA ตลอดชีพ มั่นคง 99',
+  _Claim(HugeIcons.strokeRoundedClock01, 'ค่าชดเชยรายวัน', 'BLA ตลอดชีพ มั่นคง 99',
       'กำลังพิจารณา', BadgeTone.pending, 'CLM-47980', '3 มิ.ย. 2569', '6,000'),
-  _Claim(Icons.payments, 'ค่ารักษาพยาบาล', 'BLA คุ้มครองสุขภาพ พลัส',
+  _Claim(HugeIcons.strokeRoundedMoney01, 'ค่ารักษาพยาบาล', 'BLA คุ้มครองสุขภาพ พลัส',
       'จ่ายแล้ว', BadgeTone.info, 'CLM-47621', '21 พ.ค. 2569', '8,200'),
-  _Claim(Icons.cancel, 'ค่ารักษาพยาบาล', 'BLA บำนาญมั่นคง 60',
+  _Claim(HugeIcons.strokeRoundedCancelCircle, 'ค่ารักษาพยาบาล', 'BLA บำนาญมั่นคง 60',
       'ไม่อนุมัติ', BadgeTone.danger, 'CLM-47102', '8 พ.ค. 2569', '3,400'),
 ];

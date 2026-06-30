@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/gradient_header.dart';
@@ -36,7 +36,7 @@ class ForgotPasswordPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Icon(Icons.lock_reset,
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedLockKey,
                         size: 34, color: AppColors.primary),
                   ),
                 ),
@@ -44,12 +44,12 @@ class ForgotPasswordPage extends StatelessWidget {
                 const AppTextField(
                     label: 'อีเมล',
                     hint: 'you@example.com',
-                    icon: Icons.mail_outline,
+                    icon: HugeIcons.strokeRoundedMail01,
                     keyboardType: TextInputType.emailAddress),
                 const SizedBox(height: 18),
                 AppButton.primary(
                   label: 'ส่งลิงก์รีเซ็ต',
-                  icon: Icons.mail_outline,
+                  icon: HugeIcons.strokeRoundedMail01,
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
                         builder: (_) => const ResetPasswordPage()),
@@ -59,7 +59,7 @@ class ForgotPasswordPage extends StatelessWidget {
                 Center(
                   child: TextButton.icon(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.chevron_left, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, size: 18),
                     label: const Text('กลับไปหน้าเข้าสู่ระบบ'),
                     style: TextButton.styleFrom(
                         foregroundColor: AppColors.textMedium),

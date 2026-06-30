@@ -34,12 +34,14 @@ class _SplashPageState extends State<SplashPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(gradient: AppColors.headerGradient),
         child: SafeArea(
           child: Column(
             children: [
               const Spacer(flex: 3),
-              const AppLogo(full: true, size: 120, radius: 28),
+              const AppLogo(full: true, size: 240, radius: 40),
               const SizedBox(height: 22),
               Text(
                 'POLICY COMPANION',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -37,7 +38,6 @@ class PolicyListPage extends ConsumerWidget {
         GradientHeader(
           title: 'กรมธรรม์ของฉัน',
           subtitle: 'ทั้งหมด $total ฉบับ',
-          trailing: const CircleHeaderButton(icon: Icons.notifications_none),
         ),
         Expanded(
           child: ListView(
@@ -48,7 +48,7 @@ class PolicyListPage extends ConsumerWidget {
                 onChanged: (v) =>
                     ref.read(policySearchProvider.notifier).update(v),
                 decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search, color: AppColors.textSubtle),
+                  prefixIcon: HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: AppColors.textSubtle),
                   hintText: 'ค้นหาชื่อแผน หรือ เลขที่กรมธรรม์',
                 ),
               ),
@@ -86,7 +86,7 @@ class PolicyListPage extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.account_balance_wallet_outlined,
+                    const HugeIcon(icon: HugeIcons.strokeRoundedWallet01,
                         size: 18, color: AppColors.infoText),
                     const SizedBox(width: 8),
                     Text('เบี้ยรวม (มีผลบังคับ)',
@@ -193,7 +193,7 @@ class _PolicyCard extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
                 color: iconBg, borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.shield, color: iconColor),
+            child: HugeIcon(icon: HugeIcons.strokeRoundedShield01, color: iconColor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -215,7 +215,7 @@ class _PolicyCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: AppColors.textSubtle),
+          const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: AppColors.textSubtle),
         ],
       ),
     );

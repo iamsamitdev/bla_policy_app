@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../icons/app_icons.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -48,7 +49,7 @@ class GradientHeader extends StatelessWidget {
                   children: [
                     if (showBack)
                       _CircleIcon(
-                        icon: Icons.arrow_back_ios_new,
+                        icon: HugeIcons.strokeRoundedArrowLeft01,
                         onTap: () => Navigator.of(context).maybePop(),
                       ),
                     if (leading != null) ...[
@@ -80,7 +81,7 @@ class GradientHeader extends StatelessWidget {
 
 /// ปุ่มไอคอนวงกลมโปร่งแสง (ใช้บนหัว gradient เช่น back / กระดิ่ง)
 class CircleHeaderButton extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final VoidCallback? onTap;
   const CircleHeaderButton({super.key, required this.icon, this.onTap});
 
@@ -89,7 +90,7 @@ class CircleHeaderButton extends StatelessWidget {
 }
 
 class _CircleIcon extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final VoidCallback? onTap;
   const _CircleIcon({required this.icon, this.onTap});
 
@@ -103,7 +104,7 @@ class _CircleIcon extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(9),
-          child: Icon(icon, size: 18, color: Colors.white),
+          child: HugeIcon(icon: icon, size: 18, color: Colors.white),
         ),
       ),
     );
