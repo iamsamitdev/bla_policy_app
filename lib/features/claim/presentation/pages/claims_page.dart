@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_format.dart';
@@ -36,6 +37,7 @@ class ClaimsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final asyncClaims = ref.watch(claimListProvider);
     final claims = asyncClaims.valueOrNull ?? const <ClaimRecord>[];
 
@@ -46,10 +48,8 @@ class ClaimsPage extends ConsumerWidget {
     return Column(
       children: [
         GradientHeader(
-          title: 'สินไหม',
-          subtitle: 'ยื่นและติดตามสถานะคำขอ',
-          trailing: const CircleHeaderButton(
-              icon: HugeIcons.strokeRoundedNotification02),
+          title: l.claimsTitle,
+          subtitle: l.claimsSubtitle,
         ),
         Expanded(
           child: RefreshIndicator(
@@ -62,23 +62,23 @@ class ClaimsPage extends ConsumerWidget {
                   children: [
                     Expanded(
                         child: _Stat(
-                            label: 'คำขอทั้งหมด',
-                            value: '${claims.length} รายการ')),
+                            label: l.totalClaimsLabel,
+                            value: l.claimsCountLabel(claims.length))),
                     const SizedBox(width: 12),
                     Expanded(
                         child: _Stat(
-                            label: 'อนุมัติแล้ว',
+                            label: l.approvedLabel,
                             value: '฿${money(approvedSum)}',
                             valueColor: AppColors.successFg)),
                   ],
                 ),
                 const SizedBox(height: 14),
                 AppButton.primary(
-                    label: 'ยื่นสินไหมใหม่',
+                    label: l.fileNewClaimButton,
                     icon: HugeIcons.strokeRoundedAdd01,
                     onPressed: () => showFileClaimSheet(context)),
                 const SizedBox(height: 8),
-                const SectionLabel('ประวัติการยื่น'),
+                SectionLabel(l.claimHistorySection),
                 ...asyncClaims.when(
                   loading: () => List.generate(
                     3,
@@ -90,14 +90,14 @@ class ClaimsPage extends ConsumerWidget {
                   error: (e, _) => [
                     Padding(
                       padding: const EdgeInsets.only(top: 24),
-                      child: Center(child: Text('โหลดสินไหมไม่สำเร็จ: $e')),
+                      child: Center(child: Text(l.loadFailedClaims('$e'))),
                     )
                   ],
                   data: (list) => list.isEmpty
                       ? [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 30),
-                            child: Center(child: Text('ยังไม่มีประวัติการยื่น')),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 30),
+                            child: Center(child: Text(l.noClaimHistory)),
                           )
                         ]
                       : list
@@ -151,6 +151,7 @@ class _ClaimCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final tone = claimTone(c.status);
     return AppCard(
       child: Column(
@@ -171,13 +172,13 @@ class _ClaimCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('คำขอสินไหม', style: AppType.bodyStrong),
+                    Text(l.claimRequestLabel, style: AppType.bodyStrong),
                     const SizedBox(height: 2),
                     Text(c.policyNumber, style: AppType.caption),
                   ],
                 ),
               ),
-              StatusBadge(label: c.status.label, tone: tone),
+              StatusBadge(label: c.status.label(l), tone: tone),
             ],
           ),
           const Divider(height: 20),

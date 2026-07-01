@@ -1,17 +1,19 @@
+import '../../../l10n/app_localizations.dart';
+
 /// สถานะคำขอสินไหม
 enum ClaimStatus { submitted, reviewing, approved, rejected }
 
 extension ClaimStatusLabel on ClaimStatus {
-  String get label {
+  String label(AppLocalizations l) {
     switch (this) {
       case ClaimStatus.submitted:
-        return 'ยื่นแล้ว';
+        return l.claimStatusSubmitted;
       case ClaimStatus.reviewing:
-        return 'กำลังพิจารณา';
+        return l.claimStatusReviewing;
       case ClaimStatus.approved:
-        return 'อนุมัติ';
+        return l.claimStatusApproved;
       case ClaimStatus.rejected:
-        return 'ไม่อนุมัติ';
+        return l.claimStatusRejected;
     }
   }
 }

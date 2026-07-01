@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -43,18 +44,19 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   Future<void> _submit() async {
     // ตรวจข้อมูลเบื้องต้นฝั่งแอปก่อนยิง API
+    final l = context.l10n;
     if (_name.text.trim().isEmpty ||
         _email.text.trim().isEmpty ||
         _password.text.isEmpty) {
-      _toast('กรุณากรอกชื่อ อีเมล และรหัสผ่านให้ครบ');
+      _toast(l.registerValidationRequired);
       return;
     }
     if (_password.text.length < 8) {
-      _toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+      _toast(l.passwordMin8Required);
       return;
     }
     if (_password.text != _confirm.text) {
-      _toast('รหัสผ่านและการยืนยันไม่ตรงกัน');
+      _toast(l.passwordConfirmMismatch);
       return;
     }
 
@@ -68,7 +70,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           );
       if (!mounted) return;
       Navigator.of(context).pop(); // กลับไปหน้า Login
-      _toast('สมัครสมาชิกสำเร็จ เข้าสู่ระบบได้เลย');
+      _toast(l.registerSuccess);
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
@@ -78,15 +80,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const GradientHeader(
+          GradientHeader(
             showBack: true,
-            title: 'สมัครสมาชิก',
-            subtitle: 'กรอกข้อมูลเพื่อเปิดบัญชีใหม่',
+            title: l.signUp,
+            subtitle: l.registerSubtitle,
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(20, 20, 20, 28 + bottomInset),
@@ -94,35 +97,35 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppTextField(
-                    label: 'ชื่อ-นามสกุล',
-                    hint: 'เช่น สมชาย ใจดี',
+                    label: l.fullName,
+                    hint: l.fullNameHint,
                     icon: HugeIcons.strokeRoundedUser,
                     controller: _name),
                 const SizedBox(height: 14),
                 AppTextField(
-                    label: 'อีเมล',
-                    hint: 'you@example.com',
+                    label: l.emailLabel,
+                    hint: l.emailHint,
                     icon: HugeIcons.strokeRoundedMail01,
                     keyboardType: TextInputType.emailAddress,
                     controller: _email),
                 const SizedBox(height: 14),
                 AppTextField(
-                    label: 'เบอร์โทรศัพท์',
-                    hint: '08X-XXX-XXXX',
+                    label: l.phone,
+                    hint: l.phoneHint,
                     icon: HugeIcons.strokeRoundedCall,
                     keyboardType: TextInputType.phone,
                     controller: _phone),
                 const SizedBox(height: 14),
                 AppTextField(
-                    label: 'รหัสผ่าน',
-                    hint: 'อย่างน้อย 8 ตัวอักษร',
+                    label: l.passwordLabel,
+                    hint: l.passwordHintMin8,
                     icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true,
                     controller: _password),
                 const SizedBox(height: 14),
                 AppTextField(
-                    label: 'ยืนยันรหัสผ่าน',
-                    hint: 'พิมพ์รหัสผ่านอีกครั้ง',
+                    label: l.confirmPasswordLabel,
+                    hint: l.confirmPasswordHint,
                     icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true,
                     controller: _confirm),
@@ -138,11 +141,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       child: Text.rich(
                         TextSpan(
                           style: AppType.caption,
-                          children: const [
-                            TextSpan(text: 'ฉันยอมรับ '),
+                          children: [
+                            TextSpan(text: l.agreeToTerms),
                             TextSpan(
-                              text: 'ข้อกำหนดและนโยบายความเป็นส่วนตัว',
-                              style: TextStyle(
+                              text: l.termsAndPrivacy,
+                              style: const TextStyle(
                                   color: AppColors.primary,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -154,19 +157,19 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 ),
                 const SizedBox(height: 8),
                 AppButton.primary(
-                  label: _submitting ? 'กำลังสมัคร...' : 'สร้างบัญชี',
+                  label: _submitting ? l.creatingAccount : l.createAccount,
                   icon: HugeIcons.strokeRoundedUserAdd01,
                   onPressed: (_accept && !_submitting) ? _submit : null,
                 ),
                 const SizedBox(height: 16),
                 AppButton.social(
-                    label: 'ดำเนินการต่อด้วย Google',
+                    label: l.continueWithGoogle,
                     icon: HugeIcons.strokeRoundedGoogle,
                     color: const Color(0xFF4285F4),
                     onPressed: () {}),
                 const SizedBox(height: 12),
                 AppButton.social(
-                    label: 'ดำเนินการต่อด้วย LINE',
+                    label: l.continueWithLine,
                     icon: HugeIcons.strokeRoundedBubbleChat,
                     color: const Color(0xFF06C755),
                     onPressed: () {}),

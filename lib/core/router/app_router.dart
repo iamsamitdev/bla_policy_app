@@ -14,6 +14,8 @@ import '../../features/payment/presentation/pages/payments_page.dart';
 import '../../features/policy/domain/policy.dart';
 import '../../features/policy/presentation/pages/policy_detail_page.dart';
 import '../../features/policy/presentation/pages/policy_list_page.dart';
+import '../../features/profile/presentation/pages/change_password_page.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import 'home_shell.dart';
 import 'router_refresh.dart';
@@ -78,6 +80,16 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(
         path: '/pin-login',
         builder: (context, state) => const PinLoginPage(),
+      ),
+      // หน้าแก้ไขข้อมูลส่วนตัว — fullscreen ไม่มี bottom nav
+      GoRoute(
+        path: '/edit-profile',
+        builder: (context, state) => const EditProfilePage(),
+      ),
+      // หน้าเปลี่ยนรหัสผ่าน — fullscreen ไม่มี bottom nav
+      GoRoute(
+        path: '/change-password',
+        builder: (context, state) => const ChangePasswordPage(),
       ),
       // หน้ารายละเอียดกรมธรรม์ — fullscreen ไม่มี bottom nav
       GoRoute(

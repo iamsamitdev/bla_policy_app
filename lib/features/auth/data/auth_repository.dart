@@ -43,6 +43,43 @@ class AuthRepository {
     }
   }
 
+  /// แก้ไขข้อมูลส่วนตัว — PUT /auth/me → AuthUser ที่อัปเดตแล้ว
+  /// (AuthInterceptor แนบ Bearer token ให้อัตโนมัติ)
+  Future<AuthUser> updateProfile({
+    required String displayName,
+    String? phone,
+  }) async {
+    try {
+      final response = await _dio.put<Map<String, dynamic>>(
+        '/auth/me',
+        data: {'displayName': displayName, 'phone': phone},
+      );
+      return AuthUser.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw _serverError(e);
+    }
+  }
+
+  /// เปลี่ยนรหัสผ่าน — POST /auth/change-password → ข้อความแจ้งผล
+  /// เซิร์ฟเวอร์ตรวจรหัสเดิมก่อน (400 ถ้าไม่ถูกต้อง)
+  Future<String> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/change-password',
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+      );
+      return response.data?['message'] as String? ?? 'เปลี่ยนรหัสผ่านสำเร็จ';
+    } on DioException catch (e) {
+      throw _serverError(e);
+    }
+  }
+
   /// สมัครสมาชิก — POST /auth/register (email = username) → { token, user }
   Future<LoginResult> register({
     required String name,

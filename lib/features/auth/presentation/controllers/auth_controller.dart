@@ -40,6 +40,37 @@ class AuthController extends _$AuthController {
     });
   }
 
+  /// แก้ไขข้อมูลส่วนตัว → PUT /auth/me → อัปเดต state เป็น user ใหม่
+  Future<void> updateProfile({
+    required String displayName,
+    String? phone,
+  }) async {
+    final updated = await ref.read(authRepositoryProvider).updateProfile(
+          displayName: displayName,
+          phone: phone,
+        );
+    state = AsyncValue.data(updated);
+  }
+
+  /// เปลี่ยนรหัสผ่าน → POST /auth/change-password
+  /// ถ้าสำเร็จและเคยบันทึก credentials สำหรับ Biometric/PIN ไว้
+  /// จะอัปเดตรหัสผ่านที่เก็บด้วย เพื่อให้เข้าสู่ระบบเร็วยังใช้งานได้
+  Future<String> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final message = await ref.read(authRepositoryProvider).changePassword(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        );
+    final storage = ref.read(secureStorageProvider);
+    final saved = await storage.getBiometricCredentials();
+    if (saved != null) {
+      await storage.saveBiometricCredentials(saved.username, newPassword);
+    }
+    return message;
+  }
+
   Future<void> logout() async {
     await ref.read(secureStorageProvider).deleteToken();
     state = const AsyncValue.data(null);

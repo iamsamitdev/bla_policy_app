@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -34,7 +35,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Future<void> _submit() async {
     final email = _email.text.trim();
     if (email.isEmpty) {
-      _toast('กรุณากรอกอีเมล');
+      _toast(context.l10n.pleaseEnterEmail);
       return;
     }
     setState(() => _submitting = true);
@@ -56,14 +57,15 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const GradientHeader(
+          GradientHeader(
             showBack: true,
-            title: 'ลืมรหัสผ่าน',
-            subtitle: 'กรอกอีเมลที่ลงทะเบียนไว้ เราจะส่งลิงก์รีเซ็ตรหัสผ่านให้คุณ',
+            title: l.forgotPasswordTitle,
+            subtitle: l.forgotPasswordSubtitle,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
@@ -87,14 +89,14 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                 ),
                 const SizedBox(height: 28),
                 AppTextField(
-                    label: 'อีเมล',
-                    hint: 'you@example.com',
+                    label: l.emailLabel,
+                    hint: l.emailHint,
                     icon: HugeIcons.strokeRoundedMail01,
                     keyboardType: TextInputType.emailAddress,
                     controller: _email),
                 const SizedBox(height: 18),
                 AppButton.primary(
-                  label: _submitting ? 'กำลังส่ง...' : 'ส่งลิงก์รีเซ็ต',
+                  label: _submitting ? l.sending : l.sendResetLink,
                   icon: HugeIcons.strokeRoundedMail01,
                   onPressed: _submitting ? null : _submit,
                 ),
@@ -104,7 +106,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const HugeIcon(
                         icon: HugeIcons.strokeRoundedArrowLeft01, size: 18),
-                    label: const Text('กลับไปหน้าเข้าสู่ระบบ'),
+                    label: Text(l.backToSignIn),
                     style: TextButton.styleFrom(
                         foregroundColor: AppColors.textMedium),
                   ),

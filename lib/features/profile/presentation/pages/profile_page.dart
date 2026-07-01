@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
+import '../../../../core/settings/settings_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 
 /// หน้าโปรไฟล์ — ข้อมูลผู้ใช้ + เมนูบัญชี + การตั้งค่า
-/// Day 1: UI static + toggle เป็น local state — Day 3 จะต่อ Secure Storage / โหมดมืดจริง
+/// Day 3 Stage 3: แก้ไขโปรไฟล์จริง, ลิงก์เมนูใช้งานได้ทั้งหมด,
+/// เปลี่ยนรหัสผ่าน, สลับภาษา (ไทย/EN) และสลับโหมดสว่าง/มืด — เก็บค่าด้วย SharedPreferences
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
@@ -21,15 +24,22 @@ class ProfilePage extends ConsumerStatefulWidget {
 }
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
-  bool _noti = true;
-  bool _dark = false;
-  bool _thai = true;
+  bool _noti = true; // การแจ้งเตือน — เดโม (local)
+
+  void _toast(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
     final user = ref.watch(authControllerProvider).valueOrNull;
     final displayName = user?.displayName ?? 'ผู้ใช้';
     final roleLabel = user?.roleLabel ?? 'ลูกค้า';
+
+    // ค่าจาก provider (reactive + persisted)
+    final isThai = ref.watch(localeControllerProvider).languageCode == 'th';
+    final isDark = ref.watch(themeModeControllerProvider) == ThemeMode.dark;
 
     return Column(
       children: [
@@ -50,8 +60,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     Text(displayName,
                         style: AppType.h2.copyWith(color: Colors.white)),
                     Text('$roleLabel · BLA Insurance',
-                        style:
-                            AppType.caption.copyWith(color: Colors.white70)),
+                        style: AppType.caption.copyWith(color: Colors.white70)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -61,18 +70,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           borderRadius:
                               BorderRadius.circular(AppSpacing.rPill)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01,
-                            size: 13, color: Colors.white),
+                        const HugeIcon(
+                            icon: HugeIcons.strokeRoundedCheckmarkBadge01,
+                            size: 13,
+                            color: Colors.white),
                         const SizedBox(width: 4),
-                        Text('ยืนยันตัวตนแล้ว',
-                            style:
-                                AppType.tiny.copyWith(color: Colors.white)),
+                        Text(l.verifiedBadge,
+                            style: AppType.tiny.copyWith(color: Colors.white)),
                       ]),
                     ),
                   ],
                 ),
               ),
-              const CircleHeaderButton(icon: HugeIcons.strokeRoundedEdit02),
+              // ปุ่มแก้ไข → หน้าแก้ไขข้อมูลส่วนตัว
+              CircleHeaderButton(
+                icon: HugeIcons.strokeRoundedEdit02,
+                onTap: () => context.push('/edit-profile'),
+              ),
             ],
           ),
         ),
@@ -80,63 +94,95 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
-              const SectionLabel('บัญชีของฉัน'),
-              const _MenuGroup(items: [
-                _MenuItem(HugeIcons.strokeRoundedUser, 'ข้อมูลส่วนตัว'),
-                _MenuItem(HugeIcons.strokeRoundedShield01, 'กรมธรรม์ของฉัน'),
-                _MenuItem(HugeIcons.strokeRoundedClock01, 'ประวัติการชำระ'),
-              ]),
-              const SectionLabel('การตั้งค่า'),
-              AppCard(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Column(
-                  children: [
-                    _ToggleRow(
-                        icon: HugeIcons.strokeRoundedNotification02,
-                        label: 'การแจ้งเตือน',
-                        value: _noti,
-                        onChanged: (v) => setState(() => _noti = v)),
-                    const Divider(height: 1),
-                    const _NavRow(
-                      icon: HugeIcons.strokeRoundedSquareLock01,
-                      label: 'ความปลอดภัย',
-                    ),
-                    const Divider(height: 1),
-                    _NavRow(
-                      icon: HugeIcons.strokeRoundedFingerPrintScan,
-                      label: 'ตั้งค่า PIN',
-                      onTap: () => context.push('/pin-setup'),
-                    ),
-                    const Divider(height: 1),
-                    _SegmentRow(
-                        icon: HugeIcons.strokeRoundedGlobe02,
-                        label: 'ภาษา',
-                        isThai: _thai,
-                        onChanged: (v) => setState(() => _thai = v)),
-                    const Divider(height: 1),
-                    _ToggleRow(
-                        icon: HugeIcons.strokeRoundedMoon02,
-                        label: 'โหมดมืด',
-                        value: _dark,
-                        onChanged: (v) => setState(() => _dark = v)),
-                  ],
-                ),
+              SectionLabel(l.accountSection),
+              _MenuCard(
+                children: [
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedUser,
+                    label: l.menuPersonalInfo,
+                    onTap: () => context.push('/edit-profile'),
+                  ),
+                  _divider(p),
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedShield01,
+                    label: l.menuMyPolicies,
+                    onTap: () => context.go('/policies'),
+                  ),
+                  _divider(p),
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedClock01,
+                    label: l.menuPaymentHistory,
+                    onTap: () => context.go('/payments'),
+                  ),
+                ],
               ),
-              const SectionLabel('ช่วยเหลือ'),
-              const _MenuGroup(items: [
-                _MenuItem(HugeIcons.strokeRoundedCustomerService01, 'ติดต่อตัวแทน'),
-                _MenuItem(HugeIcons.strokeRoundedHelpCircle, 'คำถามที่พบบ่อย'),
-              ]),
+              SectionLabel(l.settingsSection),
+              _MenuCard(
+                children: [
+                  _ToggleRow(
+                    icon: HugeIcons.strokeRoundedNotification02,
+                    label: l.notifications,
+                    value: _noti,
+                    onChanged: (v) => setState(() => _noti = v),
+                  ),
+                  _divider(p),
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedSquareLock01,
+                    label: l.changePassword,
+                    onTap: () => context.push('/change-password'),
+                  ),
+                  _divider(p),
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedFingerPrintScan,
+                    label: l.setupPin,
+                    onTap: () => context.push('/pin-setup'),
+                  ),
+                  _divider(p),
+                  _SegmentRow(
+                    icon: HugeIcons.strokeRoundedGlobe02,
+                    label: l.language,
+                    isThai: isThai,
+                    onChanged: (thai) => ref
+                        .read(localeControllerProvider.notifier)
+                        .setThai(thai),
+                  ),
+                  _divider(p),
+                  _ToggleRow(
+                    icon: HugeIcons.strokeRoundedMoon02,
+                    label: l.darkMode,
+                    value: isDark,
+                    onChanged: (v) => ref
+                        .read(themeModeControllerProvider.notifier)
+                        .setDark(v),
+                  ),
+                ],
+              ),
+              SectionLabel(l.helpSection),
+              _MenuCard(
+                children: [
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedCustomerService01,
+                    label: l.helpContactAgent,
+                    onTap: () => _toast(l.comingSoon),
+                  ),
+                  _divider(p),
+                  _NavRow(
+                    icon: HugeIcons.strokeRoundedHelpCircle,
+                    label: l.helpFaq,
+                    onTap: () => _toast(l.comingSoon),
+                  ),
+                ],
+              ),
               const SizedBox(height: 20),
               _LogoutButton(
+                label: l.logout,
                 onTap: () =>
                     ref.read(authControllerProvider.notifier).logout(),
               ),
               const SizedBox(height: 14),
               Center(
                 child: Text('BLA Policy Companion · v1.0.0',
-                    style: AppType.caption
-                        .copyWith(color: AppColors.textSubtle)),
+                    style: AppType.caption.copyWith(color: p.textSubtle)),
               ),
               const SizedBox(height: 8),
             ],
@@ -145,37 +191,39 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ],
     );
   }
+
+  Widget _divider(AppPalette p) => Divider(height: 1, color: p.border);
 }
 
-class _MenuGroup extends StatelessWidget {
-  final List<_MenuItem> items;
-  const _MenuGroup({required this.items});
+/// การ์ดห่อรายการเมนู — palette-aware (สลับสว่าง/มืดตามธีม)
+class _MenuCard extends StatelessWidget {
+  final List<Widget> children;
+  const _MenuCard({required this.children});
+
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    final p = context.palette;
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            _NavRow(icon: items[i].icon, label: items[i].label),
-            if (i != items.length - 1) const Divider(height: 1),
-          ],
-        ],
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(AppSpacing.rMd),
+        border: Border.all(color: p.border, width: 1),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(children: children),
       ),
     );
   }
 }
 
-class _MenuItem {
-  final AppIconData icon;
-  final String label;
-  const _MenuItem(this.icon, this.label);
-}
-
 /// ปุ่มออกจากระบบ — สไตล์ danger (พื้นแดงอ่อน ตัวอักษร/ไอคอนสีแดง)
 class _LogoutButton extends StatelessWidget {
+  final String label;
   final VoidCallback onTap;
-  const _LogoutButton({required this.onTap});
+  const _LogoutButton({required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -190,11 +238,13 @@ class _LogoutButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HugeIcon(icon: HugeIcons.strokeRoundedLogout01, size: 20, color: AppColors.dangerFg),
+              const HugeIcon(
+                  icon: HugeIcons.strokeRoundedLogout01,
+                  size: 20,
+                  color: AppColors.dangerFg),
               const SizedBox(width: 8),
-              Text('ออกจากระบบ',
-                  style: AppType.bodyStrong
-                      .copyWith(color: AppColors.dangerFg)),
+              Text(label,
+                  style: AppType.bodyStrong.copyWith(color: AppColors.dangerFg)),
             ],
           ),
         ),
@@ -211,12 +261,14 @@ class _NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
-      title: Text(label, style: AppType.bodyStrong),
-      trailing:
-          const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: AppColors.textSubtle),
+      title: Text(label,
+          style: AppType.bodyStrong.copyWith(color: p.textDark)),
+      trailing: HugeIcon(
+          icon: HugeIcons.strokeRoundedArrowRight01, color: p.textSubtle),
       onTap: onTap ?? () {},
     );
   }
@@ -235,12 +287,16 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
-      title: Text(label, style: AppType.bodyStrong),
+      title: Text(label,
+          style: AppType.bodyStrong.copyWith(color: p.textDark)),
       trailing: Switch(
-          value: value, onChanged: onChanged, activeThumbColor: AppColors.primary),
+          value: value,
+          onChanged: onChanged,
+          activeThumbColor: AppColors.primary),
     );
   }
 }
@@ -258,27 +314,29 @@ class _SegmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
-      title: Text(label, style: AppType.bodyStrong),
+      title: Text(label,
+          style: AppType.bodyStrong.copyWith(color: p.textDark)),
       trailing: Container(
         decoration: BoxDecoration(
-            color: AppColors.background,
+            color: p.background,
             borderRadius: BorderRadius.circular(AppSpacing.rPill)),
         padding: const EdgeInsets.all(3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _seg('ไทย', isThai, () => onChanged(true)),
-            _seg('EN', !isThai, () => onChanged(false)),
+            _seg(context, 'ไทย', isThai, () => onChanged(true)),
+            _seg(context, 'EN', !isThai, () => onChanged(false)),
           ],
         ),
       ),
     );
   }
 
-  Widget _seg(String t, bool on, VoidCallback onTap) {
+  Widget _seg(BuildContext context, String t, bool on, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -288,7 +346,7 @@ class _SegmentRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppSpacing.rPill)),
         child: Text(t,
             style: AppType.tiny.copyWith(
-                color: on ? Colors.white : AppColors.textMedium,
+                color: on ? Colors.white : context.palette.textMedium,
                 fontWeight: FontWeight.w600)),
       ),
     );

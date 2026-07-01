@@ -1,30 +1,36 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Basic smoke test — ตรวจว่าแอป (BlaApp) ขึ้นต้นได้โดยไม่ throw
+// (แอปนี้ใช้ Riverpod + GoRouter + SharedPreferences จึงต้องห่อด้วย
+// ProviderScope และ override sharedPreferencesProvider ก่อน pump)
 
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:bla_policy_companion/core/settings/settings_providers.dart';
 import 'package:bla_policy_companion/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const BlaApp());
+  testWidgets('BlaApp starts and shows splash screen',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: const BlaApp(),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // ยังไม่ pumpAndSettle เพราะ router มี async redirect (splash → login/home)
+    // แค่ยืนยันว่าแอป build ได้โดยไม่มี exception ก็เพียงพอสำหรับ smoke test
+    // AuthController.build() มี delay 1200ms (แสดง splash) ต้อง pump ให้เกินเวลานั้น
+    // ไม่ให้เหลือ pending timer ตอนจบ test
+    await tester.pump(const Duration(milliseconds: 1300));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
+

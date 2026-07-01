@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -60,13 +61,14 @@ class _PinLoginPageState extends ConsumerState<PinLoginPage> {
         _pin = '';
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('PIN ไม่ถูกต้อง')),
+        SnackBar(content: Text(context.l10n.incorrectPin)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: false,
@@ -107,12 +109,12 @@ class _PinLoginPageState extends ConsumerState<PinLoginPage> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'ใส่รหัส PIN',
+                  l.enterPinTitle,
                   style: AppType.h2,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'ใส่รหัส PIN 6 หลักเพื่อเข้าสู่ระบบ',
+                  l.enterPinSubtitle,
                   style: AppType.body.copyWith(color: AppColors.textSubtle),
                 ),
                 const SizedBox(height: 32),
@@ -136,7 +138,7 @@ class _PinLoginPageState extends ConsumerState<PinLoginPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'PIN ทดสอบ: 123456',
+                  l.testPinInfo,
                   style: AppType.caption.copyWith(color: AppColors.textSubtle),
                 ),
                 const Spacer(),

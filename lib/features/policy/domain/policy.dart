@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 part 'policy.freezed.dart';
 part 'policy.g.dart';
 
@@ -24,16 +26,16 @@ class Policy with _$Policy {
   factory Policy.fromJson(Map<String, dynamic> json) => _$PolicyFromJson(json);
 }
 
-/// ส่วนขยายเพื่อแปลงสถานะเป็นข้อความภาษาไทย (กฎทางธุรกิจอยู่ในชั้น Domain)
+/// ส่วนขยายเพื่อแปลงสถานะเป็นข้อความตามภาษาที่เลือก (กฎทางธุรกิจอยู่ในชั้น Domain)
 extension PolicyStatusLabel on PolicyStatus {
-  String get label {
+  String label(AppLocalizations l) {
     switch (this) {
       case PolicyStatus.active:
-        return 'มีผลบังคับ';
+        return l.statusActive;
       case PolicyStatus.lapsed:
-        return 'ขาดอายุ';
+        return l.statusLapsed;
       case PolicyStatus.pending:
-        return 'รอดำเนินการ';
+        return l.statusPending;
     }
   }
 }

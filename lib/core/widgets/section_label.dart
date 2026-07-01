@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
 
 /// หัวข้อย่อยของ section (เช่น "บัญชีของฉัน", "การตั้งค่า", "ประวัติการชำระ")
@@ -16,7 +17,7 @@ class SectionLabel extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(text, style: AppType.h3),
+          Text(text, style: AppType.h3.copyWith(color: context.palette.textDark)),
           if (trailing != null) trailing!,
         ],
       ),

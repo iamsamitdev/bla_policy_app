@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -21,8 +23,9 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final user = ref.watch(authControllerProvider).valueOrNull;
-    final displayName = user?.displayName ?? 'ผู้ใช้';
+    final displayName = user?.displayName ?? l.navProfile;
 
     return ListView(
       padding: EdgeInsets.zero,
@@ -44,7 +47,7 @@ class HomePage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('สวัสดี 👋',
+                      Text(l.helloGreeting,
                           style: AppType.caption.copyWith(color: Colors.white70)),
                       Text(displayName,
                           style: AppType.h2.copyWith(color: Colors.white)),
@@ -63,17 +66,17 @@ class HomePage extends ConsumerWidget {
             padding: AppSpacing.pageH,
             child: Column(
               children: [
-                _SummaryCard(),
+                const _SummaryCard(),
                 const SizedBox(height: 14),
-                _DuePremiumCard(),
+                const _DuePremiumCard(),
                 const SizedBox(height: 18),
                 const _QuickActions(),
                 const SizedBox(height: 8),
-                SectionLabel('การแจ้งเตือนล่าสุด',
-                    trailing: Text('ดูทั้งหมด',
+                SectionLabel(l.recentNotificationsLabel,
+                    trailing: Text(l.seeAllLabel,
                         style: AppType.label
                             .copyWith(color: AppColors.primary))),
-                ..._notifications.map((n) => Padding(
+                ..._buildNotifications(l).map((n) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _NotificationTile(n),
                     )),
@@ -87,21 +90,29 @@ class HomePage extends ConsumerWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
+  const _SummaryCard();
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('วงเงินคุ้มครองรวม', style: AppType.label),
+          Text(l.totalCoverageLabel, style: AppType.label),
           const SizedBox(height: 4),
           Text('฿1,250,000', style: AppType.display),
           const SizedBox(height: 14),
-          const Row(
+          Row(
             children: [
-              Expanded(child: _MiniStat(label: 'กรมธรรม์มีผลบังคับ', value: '2 ฉบับ')),
-              SizedBox(width: 12),
-              Expanded(child: _MiniStat(label: 'เบี้ยรวม/ปี', value: '฿60,000')),
+              Expanded(
+                  child: _MiniStat(
+                      label: l.activePoliciesLabel,
+                      value: l.activePoliciesMockValue)),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: _MiniStat(
+                      label: l.annualPremiumLabel, value: '฿60,000')),
             ],
           ),
         ],
@@ -136,8 +147,11 @@ class _MiniStat extends StatelessWidget {
 }
 
 class _DuePremiumCard extends StatelessWidget {
+  const _DuePremiumCard();
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -166,10 +180,10 @@ class _DuePremiumCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('เบี้ยครบกำหนด ฿50,000',
+                Text(l.premiumDueMock,
                     style: AppType.bodyStrong.copyWith(color: Colors.white)),
                 const SizedBox(height: 2),
-                Text('BLA สะสมทรัพย์ 10/5 · 15 ก.ค. 2569',
+                Text(l.policyDueDateMock,
                     style: AppType.caption.copyWith(color: Colors.white70)),
               ],
             ),
@@ -181,7 +195,7 @@ class _DuePremiumCard extends StatelessWidget {
               foregroundColor: AppColors.primary,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
-            child: const Text('ชำระ'),
+            child: Text(l.payShort),
           ),
         ],
       ),
@@ -194,25 +208,26 @@ class _QuickActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final actions = <({AppIconData icon, String label, VoidCallback onTap})>[
       (
         icon: HugeIcons.strokeRoundedCreditCard,
-        label: 'ชำระเบี้ย',
+        label: l.payPremium,
         onTap: () => context.go('/payments'),
       ),
       (
         icon: HugeIcons.strokeRoundedNoteAdd,
-        label: 'ยื่นสินไหม',
+        label: l.fileClaim,
         onTap: () => showFileClaimSheet(context),
       ),
       (
         icon: HugeIcons.strokeRoundedShield01,
-        label: 'กรมธรรม์',
+        label: l.navPolicies,
         onTap: () => context.go('/policies'),
       ),
       (
         icon: HugeIcons.strokeRoundedCustomerService01,
-        label: 'ติดต่อเรา',
+        label: l.contactUs,
         onTap: () {},
       ),
     ];
@@ -317,11 +332,15 @@ class _Noti {
   const _Noti(this.icon, this.title, this.subtitle, this.time, this.tone);
 }
 
-const _notifications = [
-  _Noti(HugeIcons.strokeRoundedCreditCard, 'เบี้ยใกล้ครบกำหนด',
-      'BLA สะสมทรัพย์ 10/5 · ฿50,000', 'อีก 17 วัน', BadgeTone.info),
-  _Noti(HugeIcons.strokeRoundedCheckmarkCircle02, 'สินไหมอนุมัติแล้ว',
-      'CLM-48213 · ค่ารักษาพยาบาล', '2 วันที่แล้ว', BadgeTone.success),
-  _Noti(HugeIcons.strokeRoundedShield01, 'กรมธรรม์มีผลบังคับ', 'BLA ตลอดชีพ มั่นคง 99',
-      '1 สัปดาห์ที่แล้ว', BadgeTone.success),
-];
+List<_Noti> _buildNotifications(AppLocalizations l) => [
+      _Noti(HugeIcons.strokeRoundedCreditCard, l.notifPremiumDueTitle,
+          l.notifPremiumDueSubtitleMock, l.notifDaysLeftMock, BadgeTone.info),
+      _Noti(
+          HugeIcons.strokeRoundedCheckmarkCircle02,
+          l.notifClaimApprovedTitle,
+          l.notifClaimApprovedSubtitleMock,
+          l.notifDaysAgoMock,
+          BadgeTone.success),
+      _Noti(HugeIcons.strokeRoundedShield01, l.activePoliciesLabel,
+          l.notifPolicyActiveSubtitleMock, l.notifWeekAgoMock, BadgeTone.success),
+    ];

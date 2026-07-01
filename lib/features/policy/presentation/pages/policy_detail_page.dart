@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -20,14 +21,15 @@ class PolicyDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final user = ref.watch(authControllerProvider).valueOrNull;
-    final displayName = user?.displayName ?? 'ผู้เอาประกัน';
+    final displayName = user?.displayName ?? l.insuredLabel;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text('รายละเอียดกรมธรรม์',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        title: Text(l.policyDetailsTitle,
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: ListView(
@@ -43,7 +45,7 @@ class PolicyDetailPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _MiniBadge(label: policy.status.label, status: policy.status),
+                _MiniBadge(label: policy.status.label(l), status: policy.status),
                 const SizedBox(height: 12),
                 Text(policy.planName,
                     style: AppType.h2.copyWith(color: Colors.white)),
@@ -61,7 +63,7 @@ class PolicyDetailPage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('วงเงินคุ้มครอง',
+                      Text(l.coverageAmountLabel,
                           style:
                               AppType.caption.copyWith(color: Colors.white70)),
                       const SizedBox(height: 4),
@@ -80,14 +82,14 @@ class PolicyDetailPage extends ConsumerWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('ข้อมูลกรมธรรม์', style: AppType.h3),
+                  child: Text(l.policyInfoSectionTitle, style: AppType.h3),
                 ),
                 const SizedBox(height: 8),
                 const Divider(),
-                _row('ผู้เอาประกัน', displayName),
-                _row('เบี้ยประกัน', '฿${policy.premium.toStringAsFixed(0)}/ปี'),
-                _row('วันเริ่มสัญญา', '1 ม.ค. 2565'),
-                _row('วันสิ้นสุด', '1 ม.ค. 2664'),
+                _row(l.insuredLabel, displayName),
+                _row(l.premiumLabel, l.premiumPerYear(policy.premium.toStringAsFixed(0))),
+                _row(l.startDateLabel, l.startDateMock),
+                _row(l.endDateLabel, l.endDateMock),
               ],
             ),
           ),
@@ -96,14 +98,14 @@ class PolicyDetailPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: AppButton.secondary(
-                    label: 'ชำระเบี้ย',
+                    label: l.payPremium,
                     icon: HugeIcons.strokeRoundedCreditCard,
                     onPressed: () {}),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: AppButton.primary(
-                    label: 'ยื่นสินไหม',
+                    label: l.fileClaim,
                     icon: HugeIcons.strokeRoundedNoteAdd,
                     onPressed: () => showFileClaimSheet(context,
                         policyId: policy.id, policyName: policy.planName)),

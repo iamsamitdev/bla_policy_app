@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../controllers/claim_controller.dart';
 
 /// แสดง Modal Bottom Sheet "ยื่นสินไหม"
@@ -52,9 +54,10 @@ class _FileClaimSheetState extends ConsumerState<FileClaimSheet> {
 
   /// ยื่นสินไหมจริงผ่าน API (POST /policies/:id/claims) ด้วย ClaimController
   Future<void> _submit() async {
+    final l = context.l10n;
     final amount = double.tryParse(_amount.text.trim()) ?? 0;
     if (amount <= 0) {
-      _toast('กรุณากรอกจำนวนเงินให้มากกว่า 0');
+      _toast(l.amountMustBePositive);
       return;
     }
     setState(() => _submitting = true);
@@ -73,7 +76,7 @@ class _FileClaimSheetState extends ConsumerState<FileClaimSheet> {
       data: (ref0) {
         if (ref0 != null) setState(() => _claimRef = ref0);
       },
-      error: (e, _) => _toast('ยื่นไม่สำเร็จ: $e'),
+      error: (e, _) => _toast(l.filingFailed('$e')),
       loading: () {},
     );
   }
@@ -108,16 +111,16 @@ class _FileClaimSheetState extends ConsumerState<FileClaimSheet> {
               ),
             ),
           ),
-          if (_claimRef == null) ..._form() else ..._success(_claimRef!),
+          if (_claimRef == null) ..._form(context.l10n) else ..._success(context.l10n, _claimRef!),
         ],
       ),
     );
   }
 
   // ── ฟอร์มกรอกข้อมูลการยื่นสินไหม ───────────────────────────────
-  List<Widget> _form() {
+  List<Widget> _form(AppLocalizations l) {
     return [
-      Text('ยื่นสินไหม', style: AppType.h2),
+      Text(l.fileClaim, style: AppType.h2),
       if (widget.policyName != null) ...[
         const SizedBox(height: 2),
         Text(widget.policyName!,
@@ -125,28 +128,28 @@ class _FileClaimSheetState extends ConsumerState<FileClaimSheet> {
       ],
       const SizedBox(height: 16),
       AppTextField(
-        label: 'จำนวนเงิน (บาท)',
+        label: l.claimAmountLabel,
         hint: '0.00',
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         controller: _amount,
       ),
       const SizedBox(height: 14),
       AppTextField(
-        label: 'เหตุผล / รายละเอียด',
-        hint: 'ระบุสาเหตุและรายละเอียดการยื่นสินไหม...',
+        label: l.claimReasonLabel,
+        hint: l.claimReasonHint,
         maxLines: 4,
         controller: _reason,
       ),
       const SizedBox(height: 20),
       AppButton.primary(
-        label: _submitting ? 'กำลังยื่น...' : 'ยืนยันการยื่น',
+        label: _submitting ? l.filingInProgress : l.confirmFiling,
         onPressed: _submitting ? null : _submit,
       ),
     ];
   }
 
   // ── หน้ายืนยันยื่นสำเร็จ ───────────────────────────────────────
-  List<Widget> _success(String ref) {
+  List<Widget> _success(AppLocalizations l, String ref) {
     return [
       const SizedBox(height: 8),
       Center(
@@ -165,10 +168,10 @@ class _FileClaimSheetState extends ConsumerState<FileClaimSheet> {
         ),
       ),
       const SizedBox(height: 16),
-      Center(child: Text('ยื่นสินไหมสำเร็จ', style: AppType.h2)),
+      Center(child: Text(l.claimFiledSuccess, style: AppType.h2)),
       const SizedBox(height: 4),
       Center(
-        child: Text('เลขอ้างอิงการยื่น',
+        child: Text(l.claimReferenceLabel,
             style: AppType.caption.copyWith(color: AppColors.textSubtle)),
       ),
       const SizedBox(height: 10),
@@ -185,7 +188,7 @@ class _FileClaimSheetState extends ConsumerState<FileClaimSheet> {
       ),
       const SizedBox(height: 20),
       AppButton.primary(
-        label: 'ปิด',
+        label: l.close,
         onPressed: () => Navigator.of(context).pop(),
       ),
     ];

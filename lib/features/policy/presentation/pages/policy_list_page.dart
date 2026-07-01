@@ -4,6 +4,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -25,6 +26,7 @@ class PolicyListPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final asyncPolicies = ref.watch(policyListProvider);
     final policies = ref.watch(filteredPolicyListProvider);
     final selected = ref.watch(policyStatusFilterProvider);
@@ -37,8 +39,8 @@ class PolicyListPage extends ConsumerWidget {
     return Column(
       children: [
         GradientHeader(
-          title: 'กรมธรรม์ของฉัน',
-          subtitle: 'ทั้งหมด $total ฉบับ',
+          title: l.myPoliciesTitle,
+          subtitle: l.totalPoliciesSubtitle(total),
         ),
         Expanded(
           // Pull-to-refresh: ลากลงเพื่อโหลดใหม่จาก API
@@ -52,11 +54,11 @@ class PolicyListPage extends ConsumerWidget {
                 TextField(
                   onChanged: (v) =>
                       ref.read(policySearchProvider.notifier).update(v),
-                  decoration: const InputDecoration(
-                    prefixIcon: HugeIcon(
+                  decoration: InputDecoration(
+                    prefixIcon: const HugeIcon(
                         icon: HugeIcons.strokeRoundedSearch01,
                         color: AppColors.textSubtle),
-                    hintText: 'ค้นหาชื่อแผน หรือ เลขที่กรมธรรม์',
+                    hintText: l.searchPolicyHint,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -66,7 +68,7 @@ class PolicyListPage extends ConsumerWidget {
                   child: Row(
                     children: [
                       _Chip(
-                        label: 'ทั้งหมด',
+                        label: l.filterAll,
                         selected: selected == null,
                         onTap: () => ref
                             .read(policyStatusFilterProvider.notifier)
@@ -74,7 +76,7 @@ class PolicyListPage extends ConsumerWidget {
                       ),
                       for (final s in PolicyStatus.values)
                         _Chip(
-                          label: s.label,
+                          label: s.label(l),
                           selected: selected == s,
                           onTap: () => ref
                               .read(policyStatusFilterProvider.notifier)
@@ -99,11 +101,11 @@ class PolicyListPage extends ConsumerWidget {
                           size: 18,
                           color: AppColors.infoText),
                       const SizedBox(width: 8),
-                      Text('เบี้ยรวม (มีผลบังคับ)',
+                      Text(l.totalPremiumActiveLabel,
                           style: AppType.label
                               .copyWith(color: AppColors.infoText)),
                       const Spacer(),
-                      Text('฿${activePremium.toStringAsFixed(0)}/ปี',
+                      Text(l.premiumPerYear(activePremium.toStringAsFixed(0)),
                           style: AppType.bodyStrong
                               .copyWith(color: AppColors.infoText)),
                     ],
@@ -125,10 +127,10 @@ class PolicyListPage extends ConsumerWidget {
                   error: (e, _) => [_ErrorBox(message: '$e', ref: ref)],
                   data: (_) => policies.isEmpty
                       ? [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 40),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 40),
                             child: Center(
-                                child: Text('ไม่พบกรมธรรม์ที่ตรงเงื่อนไข')),
+                                child: Text(l.noPoliciesFound)),
                           )
                         ]
                       : policies
@@ -169,7 +171,7 @@ class _ErrorBox extends StatelessWidget {
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: () => ref.read(policyListProvider.notifier).refresh(),
-            child: const Text('ลองใหม่'),
+            child: Text(context.l10n.retry),
           ),
         ],
       ),
@@ -214,6 +216,7 @@ class _PolicyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final tone = toneOf(policy.status);
     final iconColor = switch (tone) {
       BadgeTone.success => AppColors.successFg,
@@ -251,10 +254,10 @@ class _PolicyCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text('฿${policy.premium.toStringAsFixed(0)}/ปี',
+                    Text(l.premiumPerYear(policy.premium.toStringAsFixed(0)),
                         style: AppType.bodyStrong),
                     const SizedBox(width: 8),
-                    StatusBadge(label: policy.status.label, tone: tone),
+                    StatusBadge(label: policy.status.label(l), tone: tone),
                   ],
                 ),
               ],

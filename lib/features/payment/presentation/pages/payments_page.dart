@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -49,14 +50,15 @@ class _PaymentsPageState extends ConsumerState<PaymentsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final async = ref.watch(paymentHistoryControllerProvider);
     final hasMore = ref.read(paymentHistoryControllerProvider.notifier).hasMore;
 
     return Column(
       children: [
-        const GradientHeader(
-          title: 'ชำระเบี้ย',
-          subtitle: 'จ่ายเบี้ยและดูประวัติ',
+        GradientHeader(
+          title: l.paymentsPageTitle,
+          subtitle: l.paymentsSubtitle,
         ),
         Expanded(
           child: RefreshIndicator(
@@ -69,26 +71,26 @@ class _PaymentsPageState extends ConsumerState<PaymentsPage> {
               children: [
                 _DueCard(),
                 const SizedBox(height: 8),
-                const SectionLabel('ช่องทางชำระเงิน'),
+                SectionLabel(l.paymentMethodsSection),
                 _MethodTile(
                     icon: HugeIcons.strokeRoundedQrCode,
-                    title: 'พร้อมเพย์ / QR',
-                    subtitle: 'ตัดผ่านบัญชีธนาคาร',
-                    trailing: const StatusBadge(
-                        label: 'ค่าเริ่มต้น', tone: BadgeTone.info),
+                    title: l.promptpayQrTitle,
+                    subtitle: l.bankTransferSubtitle,
+                    trailing: StatusBadge(
+                        label: l.defaultBadge, tone: BadgeTone.info),
                     selected: true),
                 const SizedBox(height: 10),
                 _MethodTile(
                     icon: HugeIcons.strokeRoundedCreditCard,
-                    title: 'บัตรเครดิต ••6789',
+                    title: l.creditCardTitleMock,
                     subtitle: 'KBank Visa Platinum',
                     trailing: const HugeIcon(
                         icon: HugeIcons.strokeRoundedArrowRight01,
                         color: AppColors.textSubtle)),
                 const SizedBox(height: 10),
-                DottedAddBox(label: 'เพิ่มช่องทางชำระเงิน', onTap: () {}),
+                DottedAddBox(label: l.addPaymentMethod, onTap: () {}),
                 const SizedBox(height: 8),
-                const SectionLabel('ประวัติการชำระ'),
+                SectionLabel(l.paymentHistorySection),
                 // ประวัติ: loading (skeleton) / error / data + ตัวโหลดท้าย list
                 ...async.when(
                   loading: () => List.generate(
@@ -101,7 +103,7 @@ class _PaymentsPageState extends ConsumerState<PaymentsPage> {
                   error: (e, _) => [
                     Padding(
                         padding: const EdgeInsets.only(top: 24),
-                        child: Center(child: Text('โหลดประวัติไม่สำเร็จ: $e')))
+                        child: Center(child: Text(l.loadFailedPayments('$e'))))
                   ],
                   data: (list) => [
                     ...list.map((p) => Padding(
@@ -136,8 +138,11 @@ final _fakePayment = Payment(
 );
 
 class _DueCard extends StatelessWidget {
+  const _DueCard();
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -159,16 +164,16 @@ class _DueCard extends StatelessWidget {
                   size: 14,
                   color: Colors.white),
               const SizedBox(width: 4),
-              Text('ครบกำหนดอีก 17 วัน',
+              Text(l.paymentDueDaysMock,
                   style: AppType.tiny.copyWith(color: Colors.white)),
             ]),
           ),
           const SizedBox(height: 12),
-          Text('BLA สะสมทรัพย์ 10/5',
+          Text(l.mockPlanName,
               style: AppType.body.copyWith(color: Colors.white70)),
           Text('฿50,000', style: AppType.display.copyWith(color: Colors.white)),
           const SizedBox(height: 2),
-          Text('กำหนดชำระ 15 ก.ค. 2569 · BLA-2569-0002',
+          Text(l.dueDateInfoMock,
               style: AppType.caption.copyWith(color: Colors.white70)),
           const SizedBox(height: 14),
           SizedBox(
@@ -182,7 +187,7 @@ class _DueCard extends StatelessWidget {
               ),
               icon: const HugeIcon(
                   icon: HugeIcons.strokeRoundedCreditCard, size: 18),
-              label: const Text('จ่ายตอนนี้'),
+              label: Text(l.payNowButton),
             ),
           ),
         ],

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -61,8 +63,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _notSupported() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('เดโมนี้รองรับเฉพาะการเข้าสู่ระบบด้วยชื่อผู้ใช้')));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.demoUsernameOnly)));
   }
 
   /// ยืนยันตัวตนด้วย Biometric แล้วเข้าสู่ระบบ
@@ -83,7 +85,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ยืนยันตัวตนไม่สำเร็จ')));
+        SnackBar(content: Text(context.l10n.biometricAuthFailed)));
     }
   }
 
@@ -101,6 +103,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final authState = ref.watch(authControllerProvider);
     final loading = authState.isLoading;
     final hasError = authState.hasError && !authState.isLoading;
@@ -132,7 +135,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     const AppLogo(size: 76),
                     const SizedBox(height: 14),
                     Text(
-                      'เข้าสู่ระบบเพื่อจัดการกรมธรรม์ของคุณ',
+                      l.loginSubtitle,
                       textAlign: TextAlign.center,
                       style: AppType.body.copyWith(color: Colors.white70),
                     ),
@@ -144,8 +147,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             child: _hasSavedCredentials == true
-                ? _buildQuickLoginOptions()
-                : _buildPasswordLoginForm(loading, hasError, authState),
+                ? _buildQuickLoginOptions(l)
+                : _buildPasswordLoginForm(l, loading, hasError, authState),
           ),
         ],
       ),
@@ -153,24 +156,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   /// UI สำหรับผู้ใช้ที่มี credentials บันทึกไว้ (หลัง logout)
-  Widget _buildQuickLoginOptions() {
+  Widget _buildQuickLoginOptions(AppLocalizations l) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'เข้าสู่ระบบอย่างรวดเร็ว',
+          l.quickSignInTitle,
           style: AppType.h2,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 32),
         AppButton.primary(
-          label: 'สแกนลายนิ้วมือ',
+          label: l.scanFingerprint,
           icon: HugeIcons.strokeRoundedFingerPrint,
           onPressed: _biometricLogin,
         ),
         const SizedBox(height: 16),
         AppButton.secondary(
-          label: 'ใช้ PIN',
+          label: l.usePin,
           icon: HugeIcons.strokeRoundedFingerPrintScan,
           onPressed: _pinLogin,
         ),
@@ -179,7 +182,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           child: TextButton(
             onPressed: _usePasswordLogin,
             child: Text(
-              'เข้าสู่ระบบด้วยรหัสผ่าน',
+              l.signInWithPassword,
               style: AppType.bodyStrong.copyWith(color: AppColors.primary),
             ),
           ),
@@ -190,6 +193,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   /// UI สำหรับ login ครั้งแรก (แสดงฟอร์ม)
   Widget _buildPasswordLoginForm(
+    AppLocalizations l,
     bool loading,
     bool hasError,
     AsyncValue<dynamic> authState,
@@ -198,21 +202,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppTextField(
-          label: 'ชื่อผู้ใช้',
+          label: l.usernameLabel,
           hint: 'customer',
           icon: HugeIcons.strokeRoundedUser,
           controller: _user,
         ),
         const SizedBox(height: 14),
         AppTextField(
-          label: 'รหัสผ่าน',
+          label: l.passwordLabel,
           hint: '••••',
           icon: HugeIcons.strokeRoundedSquareLock01,
           obscure: true,
           controller: _pass,
         ),
         const SizedBox(height: 12),
-        const InfoHint('บัญชีทดสอบ: ชื่อผู้ใช้ customer / รหัสผ่าน 1234'),
+        InfoHint(l.testAccountInfo),
         if (hasError) ...[
           const SizedBox(height: 12),
           Container(
@@ -242,7 +246,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ],
         const SizedBox(height: 18),
         AppButton.primary(
-          label: loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ',
+          label: loading ? l.signingIn : l.signIn,
           icon: HugeIcons.strokeRoundedLogin03,
           onPressed: loading ? null : _login,
         ),
@@ -250,37 +254,36 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         Center(
           child: TextButton(
             onPressed: () => context.push('/forgot-password'),
-            child: Text('ลืมรหัสผ่าน?',
+            child: Text(l.forgotPasswordLink,
                 style: AppType.bodyStrong
                     .copyWith(color: AppColors.primary)),
           ),
         ),
-        const _OrDivider(label: 'หรือดำเนินการต่อด้วย'),
+        _OrDivider(label: l.orContinueWith),
         const SizedBox(height: 16),
         AppButton.social(
-          label: 'ดำเนินการต่อด้วย Google',
+          label: l.continueWithGoogle,
           icon: HugeIcons.strokeRoundedGoogle,
           color: const Color(0xFF4285F4),
           onPressed: _notSupported,
         ),
         const SizedBox(height: 12),
         AppButton.social(
-          label: 'ดำเนินการต่อด้วย LINE',
+          label: l.continueWithLine,
           icon: HugeIcons.strokeRoundedBubbleChat,
           color: const Color(0xFF06C755),
           onPressed: _notSupported,
         ),
-        const _OrDivider(label: 'ยังไม่มีบัญชี?'),
+        _OrDivider(label: l.noAccountYet),
         const SizedBox(height: 16),
         AppButton.secondary(
-          label: 'สมัครสมาชิก',
+          label: l.signUp,
           icon: HugeIcons.strokeRoundedUserAdd01,
           onPressed: () => context.push('/register'),
         ),
         const SizedBox(height: 20),
         Center(
-          child: Text('กรุงเทพประกันชีวิต จำกัด (มหาชน) · v1.0.0',
-              style: AppType.caption),
+          child: Text(l.appFooter, style: AppType.caption),
         ),
       ],
     );

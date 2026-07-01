@@ -12,6 +12,7 @@ class AuthUser with _$AuthUser {
     required String id,
     required String displayName,
     required String role,
+    String? phone,
   }) = _AuthUser;
 
   factory AuthUser.fromJson(Map<String, dynamic> json) =>
@@ -19,6 +20,9 @@ class AuthUser with _$AuthUser {
 
   /// ป้ายบทบาทภาษาไทย (แอปนี้เป็นฝั่งลูกค้า)
   String get roleLabel => role == 'customer' ? 'ลูกค้า' : role;
+
+  /// เบอร์โทรสำหรับแสดงผล (ถ้ายังไม่ได้ระบุจะขึ้นขีด)
+  String get phoneOrDash => (phone == null || phone!.isEmpty) ? '-' : phone!;
 }
 
 /// ผลลัพธ์การเข้าสู่ระบบ (token + ข้อมูลผู้ใช้) — ตรงกับ response ของ POST /auth/login

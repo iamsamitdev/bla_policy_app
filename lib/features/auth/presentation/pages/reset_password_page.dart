@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -36,12 +37,13 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       .showSnackBar(SnackBar(content: Text(msg)));
 
   Future<void> _submit() async {
+    final l = context.l10n;
     if (_password.text.length < 8) {
-      _toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+      _toast(l.passwordMin8Required);
       return;
     }
     if (_password.text != _confirm.text) {
-      _toast('รหัสผ่านและการยืนยันไม่ตรงกัน');
+      _toast(l.passwordConfirmMismatch);
       return;
     }
     setState(() => _submitting = true);
@@ -63,14 +65,15 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const GradientHeader(
+          GradientHeader(
             showBack: true,
-            title: 'ตั้งรหัสผ่านใหม่',
-            subtitle: 'สร้างรหัสผ่านใหม่สำหรับบัญชีของคุณ',
+            title: l.resetPasswordTitle,
+            subtitle: l.resetPasswordSubtitle,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
@@ -94,29 +97,29 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                 ),
                 const SizedBox(height: 12),
                 Center(
-                  child: Text('สำหรับบัญชี ${widget.email}',
+                  child: Text(l.forAccountEmail(widget.email),
                       style: AppType.caption
                           .copyWith(color: AppColors.textSubtle)),
                 ),
                 const SizedBox(height: 16),
                 AppTextField(
-                    label: 'รหัสผ่านใหม่',
-                    hint: 'อย่างน้อย 8 ตัวอักษร',
+                    label: l.newPasswordLabel,
+                    hint: l.passwordHintMin8,
                     icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true,
                     controller: _password),
                 const SizedBox(height: 14),
                 AppTextField(
-                    label: 'ยืนยันรหัสผ่านใหม่',
-                    hint: 'พิมพ์รหัสผ่านอีกครั้ง',
+                    label: l.confirmNewPasswordLabel,
+                    hint: l.confirmPasswordHint,
                     icon: HugeIcons.strokeRoundedSquareLock01,
                     obscure: true,
                     controller: _confirm),
                 const SizedBox(height: 12),
-                const InfoHint('ใช้อย่างน้อย 8 ตัวอักษร ประกอบด้วยตัวอักษรและตัวเลข'),
+                InfoHint(l.passwordHintHelper),
                 const SizedBox(height: 18),
                 AppButton.primary(
-                  label: _submitting ? 'กำลังบันทึก...' : 'ตั้งรหัสผ่านใหม่',
+                  label: _submitting ? l.saving : l.resetPasswordTitle,
                   icon: HugeIcons.strokeRoundedSecurityCheck,
                   onPressed: _submitting ? null : _submit,
                 ),

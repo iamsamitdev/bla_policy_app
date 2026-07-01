@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:      # i18n — รองรับหลายภาษา (ไทย/อังกฤษ)
+    sdk: flutter
+  intl: ^0.20.2               # ใช้คู่กับ gen-l10n
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.6.1
   riverpod_annotation: ^2.6.1
@@ -25,6 +28,7 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   crypto: ^3.0.6      # SHA-256 สำหรับ SSL Pinning
   encrypt: ^5.0.3     # AES encryption (Crypto Interceptor)
+  shared_preferences: ^2.3.2  # เก็บค่าตั้งค่า (ภาษา/โหมดธีม) แบบ non-secret
 
 dev_dependencies:
   flutter_test:
@@ -46,5 +50,6 @@ dependency_overrides:
 
 flutter:
   uses-material-design: true
+  generate: true            # สร้าง AppLocalizations จาก lib/l10n/*.arb (i18n)
   assets:
     - assets/images/

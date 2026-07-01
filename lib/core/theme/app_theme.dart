@@ -2,25 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
+import 'app_palette.dart';
 import 'app_spacing.dart';
 
 /// ThemeData กลางของแอป ประกอบจาก token ทั้งหมด
+/// รองรับทั้งโทนสว่าง (light) และโทนมืด (dark) โดยใช้ AppPalette (ThemeExtension)
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => _build(Brightness.light, AppPalette.light);
+  static ThemeData get dark => _build(Brightness.dark, AppPalette.dark);
+
+  static ThemeData _build(Brightness brightness, AppPalette palette) {
     final base = ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
+        brightness: brightness,
         primary: AppColors.primary,
-        surface: AppColors.card,
+        surface: palette.card,
       ),
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: palette.background,
     );
 
     return base.copyWith(
+      extensions: [palette],
       textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
-        bodyColor: AppColors.textDark,
-        displayColor: AppColors.textDark,
+        bodyColor: palette.textDark,
+        displayColor: palette.textDark,
         fontFamilyFallback: [GoogleFonts.anuphan().fontFamily!],
       ),
       appBarTheme: const AppBarTheme(
@@ -30,7 +38,7 @@ abstract final class AppTheme {
         foregroundColor: Colors.white,
       ),
       cardTheme: CardThemeData(
-        color: AppColors.card,
+        color: palette.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.rMd),
@@ -38,23 +46,23 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.card,
+        fillColor: palette.fieldFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.rSm),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: palette.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.rSm),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: palette.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.rSm),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
-        hintStyle: const TextStyle(color: AppColors.textSubtle),
+        hintStyle: TextStyle(color: palette.textSubtle),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1),
+      dividerTheme: DividerThemeData(color: palette.border, thickness: 1),
     );
   }
 }

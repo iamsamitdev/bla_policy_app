@@ -15,7 +15,8 @@
 | `day1` | Feature-first + Riverpod + Design System (UI ครบทุกหน้า) | Mock (offline) |
 | `day2` | Dio + REST API + freezed/JSON + Caching + Pull-to-refresh + Pagination + Claim | ต่อ API จริง |
 | `day3-stage1` | GoRouter + Route Guard + Login จริง + Secure Storage | ต่อ API + auth จริง |
-| **`day3-stage3`** | **Security (SSL Pinning/AES) + Biometric + PIN + Testing** | ต่อ API + security ครบ |
+| `day3-stage2` | Security (SSL Pinning/AES) + Biometric + PIN + Testing | ต่อ API + security ครบ |
+| **`day3-stage3`** | **โปรไฟล์: แก้ไขข้อมูลจริง + เปลี่ยนรหัสผ่าน + i18n (ไทย/EN) + Dark Mode** | ต่อ API ครบทุกฟีเจอร์ |
 
 ---
 
@@ -24,6 +25,7 @@
 | ด้าน | แพ็กเกจ/เครื่องมือ |
 |------|--------------------|
 | State Management | `flutter_riverpod`, `riverpod_annotation` (code generation) |
+| i18n / การตั้งค่า | `flutter_localizations` + `intl` (ARB/gen-l10n), `shared_preferences` (จำภาษา/ธีม) |
 | Model / Serialization | `freezed`, `json_serializable` |
 | Network | `dio` (+ Interceptors, SSL Pinning) |
 | Routing | `go_router` (StatefulShellRoute + redirect guard) |
@@ -48,7 +50,16 @@
 - 🛡️ กรมธรรม์ — ค้นหา/กรองสถานะ + Skeleton Loading + Pull-to-refresh + รายละเอียด
 - 📄 สินไหม — ประวัติ + ยื่นสินไหม (Mutation ผ่าน API)
 - 💳 ชำระเบี้ย — บิลครบกำหนด + ประวัติแบบ Pagination (Infinite Scroll)
-- 👤 โปรไฟล์ — ข้อมูลผู้ใช้ + ตั้งค่า + ออกจากระบบ
+- 👤 โปรไฟล์ — **แก้ไขข้อมูลส่วนตัวจริง** (PUT /auth/me), **เปลี่ยนรหัสผ่าน** (POST /auth/change-password),
+  ลิงก์เมนูใช้งานได้ทั้งหมด, **สลับภาษา ไทย/EN** และ **โหมดสว่าง/มืด** (จำค่าไว้ด้วย SharedPreferences), ออกจากระบบ
+
+**ระบบธีม & ภาษา** (ไฮไลต์ Day 3 Stage 3)
+- **i18n มาตรฐาน**: `flutter_localizations` + ARB (`lib/l10n/app_th.arb` / `app_en.arb`) → `flutter gen-l10n`
+  สร้าง `AppLocalizations` · แปลเฉพาะ **ข้อความ UI** (เนื้อหาจาก API ยังเป็นไทยตามข้อมูลจริง)
+- **Dark Mode ด้วย `ThemeExtension`** (`AppPalette`): เพิ่มชุดสี semantic ที่สลับตามธีม —
+  โหมดสว่างให้ค่าเท่าเดิมทุกประการ, ทยอย migrate หน้าอื่นมาใช้ `context.palette` ได้
+- **การตั้งค่าแบบ reactive + persisted**: `localeControllerProvider` / `themeModeControllerProvider`
+  (Riverpod + SharedPreferences) · `main()` โหลด prefs ครั้งเดียวแล้ว override เข้า ProviderScope
 
 ---
 
@@ -116,11 +127,14 @@ test/                                              # unit tests (auth, policy) �
 ## ▶️ วิธีรัน
 
 ```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs  # สร้าง .g.dart / .freezed.dart
+flutter pub get                                           # ดึง deps + สร้าง AppLocalizations (gen-l10n อัตโนมัติ เพราะ generate: true)
+dart run build_runner build --delete-conflicting-outputs  # สร้าง .g.dart / .freezed.dart (รวม settings_providers + auth_user ที่มี phone)
 flutter test                                              # รัน unit tests
 flutter run
 ```
+
+> ครั้งแรกหลัง pull branch นี้: ถ้า IDE ฟ้อง `AppLocalizations` ไม่พบ ให้สั่ง `flutter gen-l10n` เพิ่ม
+> (ไฟล์ถูกสร้างที่ `lib/l10n/app_localizations.dart` — gitignore ไว้ เช่นเดียวกับ `.g.dart`)
 
 **ความต้องการของระบบ**
 - Flutter SDK 3.27+ · Dart 3.4+
@@ -146,5 +160,8 @@ flutter run
 ## 🌐 ฝั่ง API (`bla_mock_api` — แยกโปรเจกต์)
 
 Node.js + Express + PostgreSQL (deploy บน Render) · endpoints: `auth/login`, `auth/me`,
-`auth/register`, `auth/forgot-password`, `auth/reset-password`, `policies` (CRUD), `claims`, `payments`
-— ดูรายละเอียดใน `bla_mock_api/README.md`
+**`PUT auth/me`** (แก้ไขโปรไฟล์), **`auth/change-password`**, `auth/register`, `auth/forgot-password`,
+`auth/reset-password`, `policies` (CRUD), `claims`, `payments` — ดูรายละเอียดใน `bla_mock_api/README.md`
+
+> ⚠️ Stage 3 เพิ่มคอลัมน์ `phone` ในตาราง users + 2 endpoint ใหม่ (`PUT /auth/me`, `POST /auth/change-password`)
+> — ต้อง **redeploy API บน Render** (และ migrate/reset ฐานข้อมูลให้มีคอลัมน์ phone) จึงจะใช้ฟีเจอร์แก้ไขโปรไฟล์/เปลี่ยนรหัสผ่านได้จริง
