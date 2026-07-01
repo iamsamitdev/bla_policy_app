@@ -16,7 +16,7 @@
 | `day2` | Dio + REST API + freezed/JSON + Caching + Pull-to-refresh + Pagination + Claim | ต่อ API จริง |
 | `day3-stage1` | GoRouter + Route Guard + Login จริง + Secure Storage | ต่อ API + auth จริง |
 | `day3-stage2` | Security (SSL Pinning/AES) + Biometric + PIN + Testing | ต่อ API + security ครบ |
-| **`day3-stage3`** | **โปรไฟล์: แก้ไขข้อมูลจริง + เปลี่ยนรหัสผ่าน + i18n (ไทย/EN) + Dark Mode** | ต่อ API ครบทุกฟีเจอร์ |
+| **`day3-stage3`** | **โปรไฟล์: แก้ไขข้อมูลจริง + เปลี่ยนรหัสผ่าน + i18n ครบทุกหน้า (ไทย/EN) + Dark Mode** | ต่อ API ครบทุกฟีเจอร์ |
 
 ---
 
@@ -54,8 +54,15 @@
   ลิงก์เมนูใช้งานได้ทั้งหมด, **สลับภาษา ไทย/EN** และ **โหมดสว่าง/มืด** (จำค่าไว้ด้วย SharedPreferences), ออกจากระบบ
 
 **ระบบธีม & ภาษา** (ไฮไลต์ Day 3 Stage 3)
-- **i18n มาตรฐาน**: `flutter_localizations` + ARB (`lib/l10n/app_th.arb` / `app_en.arb`) → `flutter gen-l10n`
-  สร้าง `AppLocalizations` · แปลเฉพาะ **ข้อความ UI** (เนื้อหาจาก API ยังเป็นไทยตามข้อมูลจริง)
+- **i18n มาตรฐาน ครบทุกหน้า**: `flutter_localizations` + ARB (`lib/l10n/app_th.arb` / `app_en.arb`, ~180 คีย์)
+  → `flutter gen-l10n` สร้าง `AppLocalizations` (`app_localizations.dart` + `_th` / `_en`)
+  - แปล **ข้อความ UI ทั้งแอป**: Login/Register/Forgot/Reset/PIN, หน้าแรก, กรมธรรม์, สินไหม, ชำระเบี้ย,
+    โปรไฟล์, แถบเมนูล่าง (nav) — สลับ ไทย/EN ได้ทั้งแอปทันที
+  - **ข้อความที่มี placeholder** เช่น `totalPoliciesSubtitle({total})`, `premiumPerYear({amount})`,
+    `loadFailedClaims({error})` ใช้รูปแบบ ICU ของ ARB
+  - **ป้ายสถานะใน Domain** ใช้ extension แบบรับ `AppLocalizations`:
+    `PolicyStatus.label(l)` / `ClaimStatus.label(l)` (แทน getter คงที่เดิม) เพื่อให้ enum แปลตามภาษาได้
+  - หมายเหตุ: **ข้อมูลจาก API** (ชื่อแผนกรมธรรม์ ยอดเงิน ชื่อผู้ใช้) ยังคงตามค่าจริงจากเซิร์ฟเวอร์ ไม่ถูกแปล
 - **Dark Mode ด้วย `ThemeExtension`** (`AppPalette`): เพิ่มชุดสี semantic ที่สลับตามธีม —
   โหมดสว่างให้ค่าเท่าเดิมทุกประการ, ทยอย migrate หน้าอื่นมาใช้ `context.palette` ได้
 - **การตั้งค่าแบบ reactive + persisted**: `localeControllerProvider` / `themeModeControllerProvider`
@@ -88,11 +95,16 @@
 
 ```
 lib/
-├── main.dart                       # ProviderScope + MaterialApp.router
+├── main.dart                       # async: โหลด prefs → ProviderScope(override) + MaterialApp.router (theme/locale)
+├── l10n/                           # i18n — ARB + ไฟล์ที่ gen-l10n สร้าง
+│   ├── app_th.arb, app_en.arb       # ข้อความ UI ทั้งแอป (~180 คีย์, ไทย/อังกฤษ)
+│   └── app_localizations*.dart       # (generated) AppLocalizations + _th/_en
 ├── core/
 │   ├── config/app_config.dart       # ค่า env รวมที่เดียว (baseUrl/timeout)
 │   ├── icons/app_icons.dart         # ระบบไอคอน Hugeicons (wrapper + AppIconData)
-│   ├── theme/                       # Design System tokens (colors/typography/spacing/theme)
+│   ├── l10n/l10n_ext.dart            # context.l10n → AppLocalizations
+│   ├── settings/settings_providers.dart  # sharedPreferences + LocaleController + ThemeModeController
+│   ├── theme/                       # Design System tokens (colors/typography/spacing/theme + app_palette)
 │   ├── widgets/                     # component กลาง reuse (AppButton, AppCard, GradientHeader, ...)
 │   ├── utils/date_format.dart        # thaiDate(), money()
 │   ├── network/                     # Dio + interceptors + security
@@ -112,7 +124,7 @@ lib/
     ├── policy/   (freezed model + Dio repo + caching controller + list/detail)
     ├── claim/    (repo + controller + claims page + ยื่นสินไหม sheet)
     ├── payment/  (repo + pagination controller + payments page)
-    └── profile/  (โปรไฟล์ + logout)
+    └── profile/  (โปรไฟล์ + แก้ไขข้อมูล + เปลี่ยนรหัสผ่าน + สลับภาษา/ธีม + logout)
 
 android/app/src/main/kotlin/.../MainActivity.kt   # FlutterFragmentActivity + BiometricPrompt (จริง)
 ios/Runner/AppDelegate.swift                       # Platform Channel (implicit-engine)
