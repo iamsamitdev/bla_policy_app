@@ -1,69 +1,150 @@
-# BLA Policy Companion — Advanced Flutter 2026 · `day3-stage2`
+# BLA Policy Companion — Advanced Flutter 2026
 
-> Branch นี้คือสถานะของโปรเจกต์เมื่อ **จบวันที่ 3** — ดูภาพรวมทุก branch ที่ branch `main`
+แอปฝั่งลูกค้า (self-service) สำหรับจัดการกรมธรรม์ประกันชีวิต — โปรเจกต์ประกอบหลักสูตร
+**Advanced Flutter 2026: Scalable Architecture & Riverpod** (3 วัน) · ใช้ข้อมูลจำลอง ไม่เกี่ยวข้องกับลูกค้าจริง
 
-## วันที่ 3 — Advanced Routing, Security & Production Readiness
+> Branch นี้ (`day3-stage2`) คือ **สถานะสมบูรณ์ปลายทางของหลักสูตร** — รวมเนื้อหาทั้ง 3 วันเข้าด้วยกัน
 
-> สถานะ: **Stage 1 ✅** (Routing + Auth + Secure Storage) · **Stage 2 ✅** (SSL Pinning + Crypto + Biometric + Testing)
+---
 
-### Stage 1 — Routing + Reactive Auth + Secure Storage ✅
-- **GoRouter** ประกาศเส้นทางแบบ declarative + **StatefulShellRoute** ทำ Bottom Navigation 5 แท็บ (แต่ละแท็บมี stack แยก)
-- **Route Guard** (`redirect`) ผูกกับ Auth State ผ่าน `routerRefresh` (Listenable) — ยังไม่ล็อกอินเด้งไป `/login` อัตโนมัติ
-- **Secure Storage** (`flutter_secure_storage`) เก็บ token แบบเข้ารหัสด้วย Keychain/Keystore
-- **Reactive Auth** (`AuthController` แบบ `@Riverpod(keepAlive:true)`) — แหล่งความจริงเดียว: `login()` / `logout()` / กู้ session ตอนเปิดแอป
-- **Login ต่อ API จริง** (POST `/auth/login` → เก็บ token → `AuthInterceptor` แนบ token จาก Secure Storage แทน demo token)
-- **Logout** อยู่ในแท็บโปรไฟล์ → เคลียร์ state → ทั้งแอป redirect ไป login แบบ reactive
+## 🌿 โครงสร้าง Branch (ตามวันอบรม)
 
-บัญชีทดสอบ (ล็อกอินจริงกับ API): **`customer` / `1234`**
+| Branch | เนื้อหา | สถานะข้อมูล |
+|--------|---------|-------------|
+| `main` | ภาพรวมหลักสูตร + baseline | — |
+| `day1` | Feature-first + Riverpod + Design System (UI ครบทุกหน้า) | Mock (offline) |
+| `day2` | Dio + REST API + freezed/JSON + Caching + Pull-to-refresh + Pagination + Claim | ต่อ API จริง |
+| `day3-stage1` | GoRouter + Route Guard + Login จริง + Secure Storage | ต่อ API + auth จริง |
+| **`day3-stage2`** | **Security (SSL Pinning/AES) + Biometric + PIN + Testing** | ต่อ API + security ครบ |
 
-### โครงสร้างที่เพิ่ม/เปลี่ยน (Stage 1)
+---
+
+## 🧰 เทคโนโลยีที่ใช้
+
+| ด้าน | แพ็กเกจ/เครื่องมือ |
+|------|--------------------|
+| State Management | `flutter_riverpod`, `riverpod_annotation` (code generation) |
+| Model / Serialization | `freezed`, `json_serializable` |
+| Network | `dio` (+ Interceptors, SSL Pinning) |
+| Routing | `go_router` (StatefulShellRoute + redirect guard) |
+| Security | `flutter_secure_storage`, `crypto` (SSL pin), `encrypt` (AES) |
+| Native | Platform Channel (MethodChannel) + `androidx.biometric` (BiometricPrompt) |
+| UI | `google_fonts` (Inter+Anuphan), `hugeicons`, `skeletonizer` |
+| Testing | `mocktail` + `ProviderContainer` |
+
+---
+
+## ✨ ฟีเจอร์
+
+**Auth & ความปลอดภัย** (ไฮไลต์ Day 3)
+- เข้าสู่ระบบด้วยรหัสผ่าน (ต่อ API จริง) · สมัครสมาชิก · ลืม/ตั้งรหัสผ่านใหม่ (ต่อ API จริง)
+- **เข้าสู่ระบบเร็ว** หลังเคยล็อกอิน: **Biometric** (ลายนิ้วมือ/ใบหน้า จริงผ่าน BiometricPrompt) หรือ **PIN 6 หลัก**
+- **ตั้งค่า PIN** (6 หลัก) + Reactive Auth (login/logout ขับเคลื่อนทั้งแอป)
+- Token + credentials + PIN เก็บใน **Secure Storage** (Keychain/Keystore)
+- **SSL Pinning** กัน MITM + **AES Crypto Interceptor** (application-level)
+
+**ฟีเจอร์หลัก** (Bottom Nav 5 แท็บ)
+- 🏠 หน้าแรก — สรุปวงเงิน, เบี้ยครบกำหนด, ปุ่มลัด, การแจ้งเตือน
+- 🛡️ กรมธรรม์ — ค้นหา/กรองสถานะ + Skeleton Loading + Pull-to-refresh + รายละเอียด
+- 📄 สินไหม — ประวัติ + ยื่นสินไหม (Mutation ผ่าน API)
+- 💳 ชำระเบี้ย — บิลครบกำหนด + ประวัติแบบ Pagination (Infinite Scroll)
+- 👤 โปรไฟล์ — ข้อมูลผู้ใช้ + ตั้งค่า + ออกจากระบบ
+
+---
+
+## 🔐 Flow การเข้าสู่ระบบ (Day 3)
+
+```
+เปิดแอป → /splash (กู้ session)
+      │
+      ├── มี token ที่ยังใช้ได้ ──────────────▶ /home (เข้าแอปเลย)
+      │
+      └── ไม่มี token ──▶ /login
+                            ├── ยังไม่เคยล็อกอิน → กรอก user/pass → login (API)
+                            │        └─ สำเร็จ → เก็บ token + credentials → /home
+                            └── เคยล็อกอินแล้ว (มี credentials) → "เข้าสู่ระบบเร็ว":
+                                     ├─ 🔒 Biometric → BiometricPrompt → login ด้วย credentials ที่เก็บ
+                                     ├─ 🔢 PIN → /pin-login → ตรวจ PIN → login ด้วย credentials
+                                     └─ ↩ กลับไปใช้รหัสผ่าน
+```
+
+- **Route Guard** (`redirect`) ผูกกับ `AuthController` ผ่าน `routerRefresh` — `logout()` ครั้งเดียวเด้งกลับ `/login` ทั้งแอปแบบ reactive
+- บัญชีทดสอบ (API): **`customer` / `1234`** · **PIN ทดสอบ: `123456`**
+
+---
+
+## 🏛️ สถาปัตยกรรม (Feature-first + Clean layers)
+
 ```
 lib/
+├── main.dart                       # ProviderScope + MaterialApp.router
 ├── core/
-│   ├── router/                         # ★ ใหม่
-│   │   ├── app_router.dart              # GoRouter + redirect guard + StatefulShellRoute 5 แท็บ
-│   │   ├── home_shell.dart              # NavigationBar (Hugeicons) ครอบ 5 แท็บ
-│   │   └── router_refresh.dart          # สะพาน auth state → Listenable ให้ router
-│   ├── storage/
-│   │   └── secure_storage.dart          # ★ ใหม่ — เก็บ token (Keychain/Keystore)
-│   └── network/dio_client.dart          # ◇ AuthInterceptor อ่าน token จาก Secure Storage
-└── features/
-    ├── auth/
-    │   ├── domain/auth_user.dart         # ★ AuthUser + LoginResult (freezed + JSON)
-    │   ├── data/auth_repository.dart     # ★ login (POST /auth/login), getCurrentUser (GET /auth/me)
-    │   └── presentation/
-    │       ├── controllers/auth_controller.dart  # ★ Reactive Auth (keepAlive)
-    │       └── pages/login_page.dart     # ◇ wire AuthController (คงดีไซน์เดิม)
-    ├── home/.../home_page.dart           # ◇ ปุ่มลัด → context.go()
-    ├── policy/.../policy_list_page.dart  # ◇ การ์ด → context.push('/policies/:id', extra)
-    └── profile/.../profile_page.dart     # ◇ ปุ่มออกจากระบบ → AuthController.logout()
+│   ├── config/app_config.dart       # ค่า env รวมที่เดียว (baseUrl/timeout)
+│   ├── icons/app_icons.dart         # ระบบไอคอน Hugeicons (wrapper + AppIconData)
+│   ├── theme/                       # Design System tokens (colors/typography/spacing/theme)
+│   ├── widgets/                     # component กลาง reuse (AppButton, AppCard, GradientHeader, ...)
+│   ├── utils/date_format.dart        # thaiDate(), money()
+│   ├── network/                     # Dio + interceptors + security
+│   │   ├── dio_client.dart           # ประกอบ Auth + Crypto + SSL Pinning
+│   │   ├── auth_interceptor.dart     # แนบ Bearer token + ดักจับ 401
+│   │   ├── crypto_interceptor.dart   # เข้ารหัส/ถอดรหัส payload (AES)
+│   │   ├── ssl_pinning.dart          # Certificate Pinning (validateCertificate)
+│   │   └── api_exception.dart        # mapDioError
+│   ├── security/crypto_service.dart # AES-256 (encrypt/decrypt)
+│   ├── storage/secure_storage.dart  # token + biometric credentials + PIN
+│   ├── platform/device_info_service.dart  # Platform Channel (biometric/deviceId)
+│   └── router/                      # GoRouter + guard + shell
+│       ├── app_router.dart, home_shell.dart, router_refresh.dart
+└── features/                        # แยกตามฟีเจอร์: domain / data / presentation
+    ├── auth/     (login, register, forgot/reset, pin-setup, pin-login, splash + controllers)
+    ├── home/     (dashboard)
+    ├── policy/   (freezed model + Dio repo + caching controller + list/detail)
+    ├── claim/    (repo + controller + claims page + ยื่นสินไหม sheet)
+    ├── payment/  (repo + pagination controller + payments page)
+    └── profile/  (โปรไฟล์ + logout)
+
+android/app/src/main/kotlin/.../MainActivity.kt   # FlutterFragmentActivity + BiometricPrompt (จริง)
+ios/Runner/AppDelegate.swift                       # Platform Channel (implicit-engine)
+test/                                              # unit tests (auth, policy) ด้วย mocktail
 ```
-> ★ = ไฟล์ใหม่ · ◇ = ปรับ · `main.dart` เปลี่ยนเป็น `MaterialApp.router`
-> **Splash คงไว้:** `/splash` เป็น route แรก (`initialLocation`) แสดงระหว่างกู้ session แล้ว redirect ไป `/home`
-> หรือ `/login` ตามสถานะ auth (splash เป็น widget แสดงผลล้วน ไม่ navigate เอง)
-> หมายเหตุ: `app/main_shell.dart` (เดิม) ถูกแทนที่ด้วย GoRouter/HomeShell แล้ว — เป็นไฟล์ไม่ถูกใช้ ลบทิ้งได้
 
-### Stage 2 — Security + Native + Testing ✅
-- **SSL Pinning จริง** (`core/network/ssl_pinning.dart`) — pin leaf cert ของ Render ผ่าน
-  `IOHttpClientAdapter.validateCertificate` (เทียบ `base64(sha256(cert.der))`), เปิดใช้ใน dio_client
-- **AES Crypto** (`core/security/crypto_service.dart` + `core/network/crypto_interceptor.dart`) —
-  เข้ารหัส/ถอดรหัส payload อัตโนมัติ (ทำงานเฉพาะ payload String → เป็น no-op ปลอดภัยกับ JSON ปัจจุบัน)
-- **Biometric** ผ่าน **Platform Channel** (`core/platform/device_info_service.dart` +
-  `biometric_controller.dart` + Native `MainActivity.kt` / `AppDelegate.swift`) — ปุ่ม "เข้าสู่ระบบด้วย Biometric" ในหน้า login
-- **Unit Testing** (`test/policy_list_controller_test.dart`, `test/auth_controller_test.dart`) —
-  mocktail + ProviderContainer, override repository เป็น mock (ทดสอบเร็ว ไม่ต้องต่อเน็ต)
+**รูปแบบ State Management (Riverpod):** ทุกชั้นฉีดผ่าน `@riverpod` provider — Controller (Notifier)
+→ Repository → Dio → API · ทดสอบง่ายด้วยการ override provider เป็น mock (ดู `test/`)
 
-> ⚠️ **SSL Pinning:** ค่า pin ผูกกับ leaf cert ของ Render (หมดอายุ ~24 ส.ค. 2026) — ต่ออายุแล้วต้องอัปเดต
-> pin ใหม่ใน `ssl_pinning.dart` (มีคำสั่ง openssl ให้ในไฟล์) หรือตั้ง `kEnableSslPinning = false` เพื่อปิดชั่วคราว
->
-> ⚠️ **Biometric Native เป็น stub** (คืน `true`) เพื่อสาธิต Platform Channel — production ใช้ BiometricPrompt (Android) /
-> LocalAuthentication (iOS) · iOS ใช้ pattern implicit-engine ใหม่ อาจต้องปรับวิธีดึง binaryMessenger
+---
 
-## วิธีรัน
+## ▶️ วิธีรัน
+
 ```bash
-flutter pub get                                           # deps ใหม่: crypto, encrypt, mocktail
+flutter pub get
 dart run build_runner build --delete-conflicting-outputs  # สร้าง .g.dart / .freezed.dart
 flutter test                                              # รัน unit tests
 flutter run
 ```
-> ต้องต่ออินเทอร์เน็ต (API บน Render + google_fonts) · ล็อกอินด้วย customer / 1234 · ต้องการ Flutter 3.27+
+
+**ความต้องการของระบบ**
+- Flutter SDK 3.27+ · Dart 3.4+
+- ต่ออินเทอร์เน็ต (API บน Render `https://bla-mock-api.onrender.com/v1` + google_fonts)
+- **Android biometric:** ต้องมี `androidx.biometric` ใน `android/app/build.gradle.kts` (ใส่ไว้แล้ว),
+  `MainActivity` เป็น `FlutterFragmentActivity`, และ **minSdk ≥ 23** (Android 6.0)
+
+---
+
+## ⚠️ หมายเหตุสำคัญ
+
+- **SSL Pinning** ผูกกับ leaf certificate ของ Render (Google Trust Services, หมดอายุ ~24 ส.ค. 2026)
+  เมื่อ cert ต่ออายุ ต้องอัปเดต pin ใน `ssl_pinning.dart` (มีคำสั่ง `openssl` ในไฟล์) หรือตั้ง
+  `kEnableSslPinning = false` เพื่อปิดชั่วคราว
+- **AES Crypto Interceptor** ทำงานเฉพาะ payload ที่เป็น String — API ปัจจุบันเป็น JSON (Map)
+  จึงเป็น no-op ปลอดภัย (โครงไว้สาธิตแนวคิด พร้อมใช้เมื่อ backend รองรับ encrypted payload)
+- **PIN/Biometric credentials** เก็บใน Secure Storage — ในเดโมเก็บรหัสผ่านไว้เพื่อ re-login;
+  production ควรเก็บ **refresh token** แทนรหัสผ่าน
+- ไฟล์ `.g.dart` / `.freezed.dart` เป็นโค้ดที่ build_runner สร้าง (gitignore ไว้) — clone มาใหม่ต้องรัน build_runner ก่อน
+
+---
+
+## 🌐 ฝั่ง API (`bla_mock_api` — แยกโปรเจกต์)
+
+Node.js + Express + PostgreSQL (deploy บน Render) · endpoints: `auth/login`, `auth/me`,
+`auth/register`, `auth/forgot-password`, `auth/reset-password`, `policies` (CRUD), `claims`, `payments`
+— ดูรายละเอียดใน `bla_mock_api/README.md`
