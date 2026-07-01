@@ -9,7 +9,8 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/status_badge.dart';
-import '../../../app/main_shell.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../../claim/presentation/widgets/file_claim_sheet.dart';
 
 /// หน้าแรก (Dashboard) — สรุปวงเงิน, เบี้ยครบกำหนด, ปุ่มลัด, การแจ้งเตือน
@@ -193,7 +194,7 @@ class _QuickActions extends ConsumerWidget {
       (
         icon: HugeIcons.strokeRoundedCreditCard,
         label: 'ชำระเบี้ย',
-        onTap: () => ref.read(mainTabProvider.notifier).state = 3,
+        onTap: () => context.go('/payments'),
       ),
       (
         icon: HugeIcons.strokeRoundedNoteAdd,
@@ -203,7 +204,7 @@ class _QuickActions extends ConsumerWidget {
       (
         icon: HugeIcons.strokeRoundedShield01,
         label: 'กรมธรรม์',
-        onTap: () => ref.read(mainTabProvider.notifier).state = 1,
+        onTap: () => context.go('/policies'),
       ),
       (
         icon: HugeIcons.strokeRoundedCustomerService01,

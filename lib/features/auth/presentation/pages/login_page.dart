@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,24 +9,48 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/info_hint.dart';
-import '../../../app/main_shell.dart';
+import '../controllers/auth_controller.dart';
 import 'forgot_password_page.dart';
 import 'register_page.dart';
 
 /// หน้าเข้าสู่ระบบ
-/// Day 1: เป็น UI ครบตาม mockup — ปุ่ม "เข้าสู่ระบบ" พาเข้าแอปเลย (ยังไม่ตรวจรหัสจริง)
-/// Day 3: จะต่อ Reactive Auth + Secure Storage + Route Guard จริง
-class LoginPage extends StatelessWidget {
+/// Day 3: ต่อ Reactive Auth จริง — login ผ่าน API, เก็บ token ใน Secure Storage,
+/// แล้ว Route Guard เด้งเข้าแอปเองอัตโนมัติ (ไม่ต้อง navigate เอง)
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
-  void _enter(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainShell()),
-    );
+  @override
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends ConsumerState<LoginPage> {
+  final _user = TextEditingController(text: 'customer');
+  final _pass = TextEditingController(text: '1234');
+
+  @override
+  void dispose() {
+    _user.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  void _login() {
+    ref
+        .read(authControllerProvider.notifier)
+        .login(_user.text.trim(), _pass.text);
+  }
+
+  void _notSupported() {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('เดโมนี้รองรับเฉพาะการเข้าสู่ระบบด้วยชื่อผู้ใช้')));
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+    final loading = authState.isLoading;
+    final hasError = authState.hasError && !authState.isLoading;
+
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
@@ -60,25 +85,54 @@ class LoginPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AppTextField(
+                AppTextField(
                   label: 'ชื่อผู้ใช้',
-                  hint: 'agent',
+                  hint: 'customer',
                   icon: HugeIcons.strokeRoundedUser,
+                  controller: _user,
                 ),
                 const SizedBox(height: 14),
-                const AppTextField(
+                AppTextField(
                   label: 'รหัสผ่าน',
                   hint: '••••',
                   icon: HugeIcons.strokeRoundedSquareLock01,
                   obscure: true,
+                  controller: _pass,
                 ),
                 const SizedBox(height: 12),
-                const InfoHint('บัญชีทดสอบ: ชื่อผู้ใช้ agent / รหัสผ่าน 1234'),
+                const InfoHint('บัญชีทดสอบ: ชื่อผู้ใช้ customer / รหัสผ่าน 1234'),
+                if (hasError) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      border: Border.all(color: Colors.red.shade300),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.error_outline,
+                            size: 20, color: Colors.red.shade700),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '${authState.error}',
+                            style: AppType.body.copyWith(
+                              color: Colors.red.shade700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 AppButton.primary(
-                  label: 'เข้าสู่ระบบ',
+                  label: loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ',
                   icon: HugeIcons.strokeRoundedLogin03,
-                  onPressed: () => _enter(context),
+                  onPressed: loading ? null : _login,
                 ),
                 const SizedBox(height: 12),
                 Center(
@@ -98,14 +152,14 @@ class LoginPage extends StatelessWidget {
                   label: 'ดำเนินการต่อด้วย Google',
                   icon: HugeIcons.strokeRoundedGoogle,
                   color: const Color(0xFF4285F4),
-                  onPressed: () => _enter(context),
+                  onPressed: _notSupported,
                 ),
                 const SizedBox(height: 12),
                 AppButton.social(
                   label: 'ดำเนินการต่อด้วย LINE',
                   icon: HugeIcons.strokeRoundedBubbleChat,
                   color: const Color(0xFF06C755),
-                  onPressed: () => _enter(context),
+                  onPressed: _notSupported,
                 ),
                 const _OrDivider(label: 'ยังไม่มีบัญชี?'),
                 const SizedBox(height: 16),

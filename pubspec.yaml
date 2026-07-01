@@ -20,6 +20,9 @@ dependencies:
   # Day 2: เชื่อมต่อ REST API + UI โหลด
   dio: ^5.7.0
   skeletonizer: ^2.1.3
+  # Day 3: Routing + Security
+  go_router: ^14.6.2
+  flutter_secure_storage: ^9.2.4
 
 dev_dependencies:
   flutter_test:

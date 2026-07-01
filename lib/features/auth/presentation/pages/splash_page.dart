@@ -1,34 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_logo.dart';
-import 'login_page.dart';
 
 /// หน้า Splash — โลโก้กลางจอบนพื้น gradient + แถบโหลด
-/// Day 1: หน่วงเวลาแล้วไปหน้า Login (ยังไม่เช็ค session จริง — เป็นเนื้อหา Day 3)
-class SplashPage extends StatefulWidget {
+///
+/// Day 3: เป็น "หน้าจอเปล่า" ที่แสดงระหว่างรอกู้ session (อ่าน token / GET /auth/me)
+/// การเด้งไป /home หรือ /login ทำโดย Route Guard (redirect) ใน app_router — ไม่ navigate เอง
+class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
-
-  @override
-  State<SplashPage> createState() => _SplashPageState();
-}
-
-class _SplashPageState extends State<SplashPage> {
-  @override
-  void initState() {
-    super.initState();
-    Timer(const Duration(milliseconds: 1800), _goNext);
-  }
-
-  void _goNext() {
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

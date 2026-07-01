@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -11,7 +12,6 @@ import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../domain/policy.dart';
 import '../controllers/policy_list_controller.dart';
-import 'policy_detail_page.dart';
 
 /// แปลงสถานะกรมธรรม์ → โทนสีของ badge (กฎการแสดงผลรวมไว้ที่เดียว)
 BadgeTone toneOf(PolicyStatus s) => switch (s) {
@@ -229,9 +229,7 @@ class _PolicyCard extends StatelessWidget {
     };
     return AppCard(
       padding: const EdgeInsets.all(14),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => PolicyDetailPage(policy: policy)),
-      ),
+      onTap: () => context.push('/policies/${policy.id}', extra: policy),
       child: Row(
         children: [
           Container(
