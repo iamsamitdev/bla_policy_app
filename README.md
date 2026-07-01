@@ -15,7 +15,7 @@
 | `day1` | Feature-first + Riverpod + Design System (UI ครบทุกหน้า) | Mock (offline) |
 | `day2` | Dio + REST API + freezed/JSON + Caching + Pull-to-refresh + Pagination + Claim | ต่อ API จริง |
 | `day3-stage1` | GoRouter + Route Guard + Login จริง + Secure Storage | ต่อ API + auth จริง |
-| **`day3-stage2`** | **Security (SSL Pinning/AES) + Biometric + PIN + Testing** | ต่อ API + security ครบ |
+| **`day3-stage3`** | **Security (SSL Pinning/AES) + Biometric + PIN + Testing** | ต่อ API + security ครบ |
 
 ---
 
