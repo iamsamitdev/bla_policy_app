@@ -1,4 +1,4 @@
-# BLA Policy Companion — Advanced Flutter 2026 · `day3`
+# BLA Policy Companion — Advanced Flutter 2026 · `day3-stage2`
 
 > Branch นี้คือสถานะของโปรเจกต์เมื่อ **จบวันที่ 3** — ดูภาพรวมทุก branch ที่ branch `main`
 
