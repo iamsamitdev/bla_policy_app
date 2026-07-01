@@ -6,8 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>ใช้ Face ID เพื่อเข้าสู่ระบบอย่างปลอดภัยและรวดเร็ว</string>
 	<key>CFBundleDisplayName</key>
-	<string>Bla Policy Companion</string>
+	<string>BLA PLC</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -16,6 +18,11 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>bla_policy_companion</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>th</string>
+	</array>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

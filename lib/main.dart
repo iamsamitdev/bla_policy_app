@@ -40,7 +40,7 @@ class BlaApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeControllerProvider);
 
     return MaterialApp.router(
-      title: 'BLA Policy Companion',
+      title: 'BLA PLC',
       debugShowCheckedModeBanner: false,
       // ธีมสว่าง/มืด — เปลี่ยนตาม themeModeControllerProvider
       theme: AppTheme.light,

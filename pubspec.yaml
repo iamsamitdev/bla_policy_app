@@ -41,6 +41,7 @@ dev_dependencies:
   custom_lint: ^0.7.0
   riverpod_lint: ^2.6.3
   mocktail: ^1.0.4     # สร้าง Mock สำหรับ Unit Test
+  flutter_launcher_icons: ^0.14.1  # สร้าง app icon ทุกขนาด (iOS + Android) จากภาพเดียว
 
 # analyzer_plugin 0.12.0 (pulled in by custom_lint 0.7.x) is source-incompatible
 # with analyzer 7.4.5+ (Element2 API migration). Force the 0.13.x line which
@@ -53,3 +54,24 @@ flutter:
   generate: true            # สร้าง AppLocalizations จาก lib/l10n/*.arb (i18n)
   assets:
     - assets/images/
+
+# ===== App Icon (Day 3 Stage 4: เตรียม Deploy) =====
+# สร้างไอคอนทุกขนาดของ iOS + Android จากภาพเดียว ด้วยคำสั่ง:
+#   dart run flutter_launcher_icons
+# แหล่งภาพ: assets/images/blaplc_icon.png (โลโก้ BLA PLC — สี่เหลี่ยมจัตุรัส แนะนำ 1024×1024)
+flutter_launcher_icons:
+  image_path: "assets/images/blaplc_icon.png"   # ใช้กับ iOS + Android (legacy mipmap)
+  android: true                                  # เขียนทับ @mipmap/ic_launcher ทุก density
+  ios: true                                       # เขียน AppIcon.appiconset ทุกขนาด
+  remove_alpha_ios: true                          # iOS ห้ามมี alpha channel (กัน App Store reject)
+  min_sdk_android: 23                             # ให้ตรงกับ minSdk ของโปรเจกต์ (biometric)
+  # --- Adaptive Icon (Android 8.0+) ---
+  # พื้นหลังขาวให้เข้ากับโลโก้ · foreground ใช้ภาพเดียวกัน
+  # หมายเหตุ: โลโก้นี้มีข้อความ "BLA PLC" ชิดขอบล่าง อาจถูก mask วงกลม/squircle ตัดบางส่วน
+  # ถ้าต้องการงานเนียนระดับ production แนะนำทำภาพ foreground แยกที่มี "safe zone" (โลโก้ ~70% กลางภาพ ไม่มีข้อความ)
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/blaplc_icon.png"
+  web:
+    generate: false
+  windows:
+    generate: false
