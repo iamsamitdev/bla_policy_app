@@ -22,7 +22,6 @@ class ClaimController extends _$ClaimController {
     required double amount,
     required String reason,
   }) async {
-    state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final claimRef = await ref.read(policyRepositoryProvider).submitClaim(
             policyId: policyId,

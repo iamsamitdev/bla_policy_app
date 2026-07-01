@@ -11,6 +11,7 @@ import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/status_badge.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../claim/presentation/widgets/file_claim_sheet.dart';
 
 /// หน้าแรก (Dashboard) — สรุปวงเงิน, เบี้ยครบกำหนด, ปุ่มลัด, การแจ้งเตือน
@@ -20,6 +21,9 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authControllerProvider).valueOrNull;
+    final displayName = user?.displayName ?? 'ผู้ใช้';
+
     return ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -42,7 +46,7 @@ class HomePage extends ConsumerWidget {
                     children: [
                       Text('สวัสดี 👋',
                           style: AppType.caption.copyWith(color: Colors.white70)),
-                      Text('คุณสมชาย ใจดี',
+                      Text(displayName,
                           style: AppType.h2.copyWith(color: Colors.white)),
                     ],
                   ),
@@ -93,10 +97,10 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text('฿1,250,000', style: AppType.display),
           const SizedBox(height: 14),
-          Row(
+          const Row(
             children: [
               Expanded(child: _MiniStat(label: 'กรมธรรม์มีผลบังคับ', value: '2 ฉบับ')),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(child: _MiniStat(label: 'เบี้ยรวม/ปี', value: '฿60,000')),
             ],
           ),

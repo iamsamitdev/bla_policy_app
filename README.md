@@ -4,8 +4,7 @@
 
 ## วันที่ 3 — Advanced Routing, Security & Production Readiness
 
-> สถานะปัจจุบัน: **Stage 1 เสร็จแล้ว** (Routing + Auth + Secure Storage) ·
-> **Stage 2 (กำลังทำต่อ):** SSL Pinning จริง + AES Crypto + Biometric (Platform Channel) + Unit Testing
+> สถานะ: **Stage 1 ✅** (Routing + Auth + Secure Storage) · **Stage 2 ✅** (SSL Pinning + Crypto + Biometric + Testing)
 
 ### Stage 1 — Routing + Reactive Auth + Secure Storage ✅
 - **GoRouter** ประกาศเส้นทางแบบ declarative + **StatefulShellRoute** ทำ Bottom Navigation 5 แท็บ (แต่ละแท็บมี stack แยก)
@@ -44,16 +43,27 @@ lib/
 > หรือ `/login` ตามสถานะ auth (splash เป็น widget แสดงผลล้วน ไม่ navigate เอง)
 > หมายเหตุ: `app/main_shell.dart` (เดิม) ถูกแทนที่ด้วย GoRouter/HomeShell แล้ว — เป็นไฟล์ไม่ถูกใช้ ลบทิ้งได้
 
-### Stage 2 — ยังไม่ทำ (จะต่อให้)
-- **SSL Pinning จริง** กับ cert ของ Render (ผมจะดึง SPKI hash + pin สำรอง) + เปิดใช้ใน dio_client
-- **AES Crypto** (`crypto_service` + `crypto_interceptor`)
-- **Biometric** ผ่าน **Platform Channel** (Dart service + Native Kotlin/Swift)
-- **Unit Testing** ของ AuthController/Repository ด้วย mocktail + ProviderContainer
+### Stage 2 — Security + Native + Testing ✅
+- **SSL Pinning จริง** (`core/network/ssl_pinning.dart`) — pin leaf cert ของ Render ผ่าน
+  `IOHttpClientAdapter.validateCertificate` (เทียบ `base64(sha256(cert.der))`), เปิดใช้ใน dio_client
+- **AES Crypto** (`core/security/crypto_service.dart` + `core/network/crypto_interceptor.dart`) —
+  เข้ารหัส/ถอดรหัส payload อัตโนมัติ (ทำงานเฉพาะ payload String → เป็น no-op ปลอดภัยกับ JSON ปัจจุบัน)
+- **Biometric** ผ่าน **Platform Channel** (`core/platform/device_info_service.dart` +
+  `biometric_controller.dart` + Native `MainActivity.kt` / `AppDelegate.swift`) — ปุ่ม "เข้าสู่ระบบด้วย Biometric" ในหน้า login
+- **Unit Testing** (`test/policy_list_controller_test.dart`, `test/auth_controller_test.dart`) —
+  mocktail + ProviderContainer, override repository เป็น mock (ทดสอบเร็ว ไม่ต้องต่อเน็ต)
+
+> ⚠️ **SSL Pinning:** ค่า pin ผูกกับ leaf cert ของ Render (หมดอายุ ~24 ส.ค. 2026) — ต่ออายุแล้วต้องอัปเดต
+> pin ใหม่ใน `ssl_pinning.dart` (มีคำสั่ง openssl ให้ในไฟล์) หรือตั้ง `kEnableSslPinning = false` เพื่อปิดชั่วคราว
+>
+> ⚠️ **Biometric Native เป็น stub** (คืน `true`) เพื่อสาธิต Platform Channel — production ใช้ BiometricPrompt (Android) /
+> LocalAuthentication (iOS) · iOS ใช้ pattern implicit-engine ใหม่ อาจต้องปรับวิธีดึง binaryMessenger
 
 ## วิธีรัน
 ```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs  # สร้าง .g.dart / .freezed.dart (auth, router, dio ฯลฯ)
+flutter pub get                                           # deps ใหม่: crypto, encrypt, mocktail
+dart run build_runner build --delete-conflicting-outputs  # สร้าง .g.dart / .freezed.dart
+flutter test                                              # รัน unit tests
 flutter run
 ```
 > ต้องต่ออินเทอร์เน็ต (API บน Render + google_fonts) · ล็อกอินด้วย customer / 1234 · ต้องการ Flutter 3.27+

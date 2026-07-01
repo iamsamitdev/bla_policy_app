@@ -229,7 +229,7 @@ class _PolicyCard extends StatelessWidget {
     };
     return AppCard(
       padding: const EdgeInsets.all(14),
-      onTap: () => context.push('/policies/${policy.id}', extra: policy),
+      onTap: () => context.push('/policy/${policy.id}', extra: policy),
       child: Row(
         children: [
           Container(

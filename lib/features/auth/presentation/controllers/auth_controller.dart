@@ -24,12 +24,18 @@ class AuthController extends _$AuthController {
     return ref.watch(authRepositoryProvider).getCurrentUser(token);
   }
 
-  Future<void> login(String username, String password) async {
+  Future<void> login(String username, String password, {bool rememberForBiometric = false}) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final result =
           await ref.read(authRepositoryProvider).login(username, password);
       await ref.read(secureStorageProvider).saveToken(result.token);
+      
+      // บันทึก credentials สำหรับ biometric login (ถ้าผู้ใช้เลือก)
+      if (rememberForBiometric) {
+        await ref.read(secureStorageProvider).saveBiometricCredentials(username, password);
+      }
+      
       return result.user;
     });
   }

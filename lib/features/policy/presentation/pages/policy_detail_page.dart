@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/icons/app_icons.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -12,12 +14,15 @@ import '../../domain/policy.dart';
 /// หน้ารายละเอียดกรมธรรม์
 /// Day 1: รับ Policy ที่ส่งมาแล้วแสดงผล (ข้อมูลคงที่บางส่วนเป็น mock)
 /// Day 2: จะดึงรายละเอียดเต็มจาก API ตาม id
-class PolicyDetailPage extends StatelessWidget {
+class PolicyDetailPage extends ConsumerWidget {
   final Policy policy;
   const PolicyDetailPage({super.key, required this.policy});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authControllerProvider).valueOrNull;
+    final displayName = user?.displayName ?? 'ผู้เอาประกัน';
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
@@ -79,7 +84,7 @@ class PolicyDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Divider(),
-                _row('ผู้เอาประกัน', 'นายสมชาย ใจดี'),
+                _row('ผู้เอาประกัน', displayName),
                 _row('เบี้ยประกัน', '฿${policy.premium.toStringAsFixed(0)}/ปี'),
                 _row('วันเริ่มสัญญา', '1 ม.ค. 2565'),
                 _row('วันสิ้นสุด', '1 ม.ค. 2664'),

@@ -2,7 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/auth/presentation/controllers/auth_controller.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/pin_login_page.dart';
+import '../../features/auth/presentation/pages/pin_setup_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/claim/presentation/pages/claims_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -55,6 +59,32 @@ GoRouter appRouter(AppRouterRef ref) {
         path: '/login',
         builder: (context, state) => const LoginPage(),
       ),
+      // หน้าลืมรหัสผ่าน — fullscreen
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      // หน้าสมัครสมาชิก — fullscreen
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterPage(),
+      ),
+      // หน้าตั้งค่า PIN — fullscreen ไม่มี bottom nav
+      GoRoute(
+        path: '/pin-setup',
+        builder: (context, state) => const PinSetupPage(),
+      ),
+      // หน้า Login ด้วย PIN — fullscreen ไม่มี bottom nav
+      GoRoute(
+        path: '/pin-login',
+        builder: (context, state) => const PinLoginPage(),
+      ),
+      // หน้ารายละเอียดกรมธรรม์ — fullscreen ไม่มี bottom nav
+      GoRoute(
+        path: '/policy/:id',
+        builder: (context, state) =>
+            PolicyDetailPage(policy: state.extra as Policy),
+      ),
       // Bottom Navigation 5 แท็บ — แต่ละแท็บมี stack แยกของตัวเอง
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -67,14 +97,6 @@ GoRouter appRouter(AppRouterRef ref) {
             GoRoute(
               path: '/policies',
               builder: (c, s) => const PolicyListPage(),
-              routes: [
-                // /policies/:id — รับ Policy ผ่าน extra (ส่งทั้งก้อนจากการ์ดในลิสต์)
-                GoRoute(
-                  path: ':id',
-                  builder: (c, s) =>
-                      PolicyDetailPage(policy: s.extra as Policy),
-                ),
-              ],
             ),
           ]),
           StatefulShellBranch(routes: [

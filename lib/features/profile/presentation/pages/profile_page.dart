@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/icons/app_icons.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -26,6 +27,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(authControllerProvider).valueOrNull;
+    final displayName = user?.displayName ?? 'ผู้ใช้';
+    final roleLabel = user?.roleLabel ?? 'ลูกค้า';
+
     return Column(
       children: [
         GradientHeader(
@@ -42,9 +47,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('คุณสมชาย ใจดี',
+                    Text(displayName,
                         style: AppType.h2.copyWith(color: Colors.white)),
-                    Text('ตัวแทน BLA · รหัส agent',
+                    Text('$roleLabel · BLA Insurance',
                         style:
                             AppType.caption.copyWith(color: Colors.white70)),
                     const SizedBox(height: 6),
@@ -76,7 +81,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
               const SectionLabel('บัญชีของฉัน'),
-              _MenuGroup(items: [
+              const _MenuGroup(items: [
                 _MenuItem(HugeIcons.strokeRoundedUser, 'ข้อมูลส่วนตัว'),
                 _MenuItem(HugeIcons.strokeRoundedShield01, 'กรมธรรม์ของฉัน'),
                 _MenuItem(HugeIcons.strokeRoundedClock01, 'ประวัติการชำระ'),
@@ -92,7 +97,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         value: _noti,
                         onChanged: (v) => setState(() => _noti = v)),
                     const Divider(height: 1),
-                    _NavRow(icon: HugeIcons.strokeRoundedSquareLock01, label: 'ความปลอดภัย'),
+                    const _NavRow(
+                      icon: HugeIcons.strokeRoundedSquareLock01,
+                      label: 'ความปลอดภัย',
+                    ),
+                    const Divider(height: 1),
+                    _NavRow(
+                      icon: HugeIcons.strokeRoundedFingerPrintScan,
+                      label: 'ตั้งค่า PIN',
+                      onTap: () => context.push('/pin-setup'),
+                    ),
                     const Divider(height: 1),
                     _SegmentRow(
                         icon: HugeIcons.strokeRoundedGlobe02,
@@ -109,7 +123,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
               const SectionLabel('ช่วยเหลือ'),
-              _MenuGroup(items: [
+              const _MenuGroup(items: [
                 _MenuItem(HugeIcons.strokeRoundedCustomerService01, 'ติดต่อตัวแทน'),
                 _MenuItem(HugeIcons.strokeRoundedHelpCircle, 'คำถามที่พบบ่อย'),
               ]),
@@ -192,7 +206,8 @@ class _LogoutButton extends StatelessWidget {
 class _NavRow extends StatelessWidget {
   final AppIconData icon;
   final String label;
-  const _NavRow({required this.icon, required this.label});
+  final VoidCallback? onTap;
+  const _NavRow({required this.icon, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +217,7 @@ class _NavRow extends StatelessWidget {
       title: Text(label, style: AppType.bodyStrong),
       trailing:
           const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: AppColors.textSubtle),
-      onTap: () {},
+      onTap: onTap ?? () {},
     );
   }
 }
@@ -225,7 +240,7 @@ class _ToggleRow extends StatelessWidget {
       leading: HugeIcon(icon: icon, color: AppColors.primary, size: 22),
       title: Text(label, style: AppType.bodyStrong),
       trailing: Switch(
-          value: value, onChanged: onChanged, activeColor: AppColors.primary),
+          value: value, onChanged: onChanged, activeThumbColor: AppColors.primary),
     );
   }
 }

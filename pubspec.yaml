@@ -23,6 +23,8 @@ dependencies:
   # Day 3: Routing + Security
   go_router: ^14.6.2
   flutter_secure_storage: ^9.2.4
+  crypto: ^3.0.6      # SHA-256 สำหรับ SSL Pinning
+  encrypt: ^5.0.3     # AES encryption (Crypto Interceptor)
 
 dev_dependencies:
   flutter_test:
@@ -34,6 +36,7 @@ dev_dependencies:
   json_serializable: ^6.9.0
   custom_lint: ^0.7.0
   riverpod_lint: ^2.6.3
+  mocktail: ^1.0.4     # สร้าง Mock สำหรับ Unit Test
 
 # analyzer_plugin 0.12.0 (pulled in by custom_lint 0.7.x) is source-incompatible
 # with analyzer 7.4.5+ (Element2 API migration). Force the 0.13.x line which
